@@ -61,3 +61,7 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 The ticket QR page uses [qrcode](https://github.com/soldair/node-qrcode) (MIT) to encode the server-provided token as a PNG. Install dependencies with `npm install` and compile the frontend with `npm run build`. The package is bundled locally by Vite.
 
 Run the QR lifecycle check with `node --test tests/Frontend/ticket-qr.test.js`.
+
+The staff scanner uses [jsQR](https://github.com/cozmo/jsQR) (Apache-2.0) to decode camera frames. Camera access requires HTTPS or localhost and browser permission. Manual token input is available on the same page.
+
+Run scanner and QR checks with `node --test tests/Frontend/scanner.test.js tests/Frontend/ticket-qr.test.js`.

@@ -15,6 +15,8 @@
     --color-control: #868c98;
     --color-danger: #b91c1c;
     --color-danger-surface: #fdecec;
+    --color-success: #0f7a4f;
+    --color-success-surface: #e7f6ef;
     --container-site: 75rem;
     --shadow-card: 0 8px 24px rgb(23 25 35 / 0.12);
 }

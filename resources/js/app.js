@@ -1,4 +1,11 @@
 import { initTicketQr } from './ticket-qr';
+import { initScanner } from './scanner';
+
+const scanner = document.querySelector('[data-scanner]');
+
+if (scanner) {
+    initScanner(scanner);
+}
 
 const ticketQr = document.querySelector('[data-ticket-qr]');
 
