@@ -4,6 +4,61 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --color-coral: #ff786b;
+    --color-coral-hover: #e96559;
+    --color-navy: #242b45;
+    --color-cream: #fff3e9;
+    --color-blush: #f9dad4;
+    --color-muted: #626777;
+    --color-line: #e8dcd6;
+    --color-control: #868c98;
+    --color-danger: #b91c1c;
+    --color-danger-surface: #fdecec;
+    --container-site: 75rem;
+    --shadow-card: 0 8px 24px rgb(23 25 35 / 0.12);
+}
+
+@layer base {
+    :focus-visible {
+        @apply outline-2 outline-offset-4 outline-navy;
+    }
+}
+
+@layer components {
+    .site-container {
+        @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-8;
+    }
+
+    .brand {
+        @apply inline-flex text-2xl font-extrabold tracking-tight text-navy;
+    }
+
+    .nav-link {
+        @apply block rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-cream hover:text-navy aria-[current=page]:bg-cream aria-[current=page]:text-navy;
+    }
+
+    .btn {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-transparent px-4 py-2 text-center text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-coral text-navy hover:bg-coral-hover;
+    }
+
+    .btn-secondary {
+        @apply border-line bg-white text-navy hover:bg-cream;
+    }
+
+    .field {
+        @apply min-h-11 w-full rounded-lg border border-control bg-white px-3 py-2 text-navy placeholder:text-muted;
+    }
+
+    .card {
+        @apply overflow-hidden rounded-xl border border-line bg-white shadow-sm;
+    }
+
+    .badge {
+        @apply inline-flex w-fit rounded-full bg-blush px-3 py-1 text-xs font-bold text-navy;
+    }
 }
