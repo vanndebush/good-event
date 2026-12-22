@@ -31,14 +31,31 @@
                 @endif
             </dl>
 
+            @if (session('success'))
+                <p role="status" class="rounded-lg bg-cream p-3 text-sm">{{ session('success') }}</p>
+            @endif
+            @if (session('error'))
+                <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('error') }}</p>
+            @endif
+
             @php
                 $ticketStatus = $ticket->status instanceof \BackedEnum ? $ticket->status->value : $ticket->status;
             @endphp
 
             @if ($ticketStatus === 'active' && ! $pendingTransfer)
-                <a href="{{ route('holder.tickets.qr', $ticket) }}" class="btn btn-primary">Show Entry QR</a>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('holder.tickets.qr', $ticket) }}" class="btn btn-primary">Show Entry QR</a>
+                    <a href="{{ route('holder.transfers.create', $ticket) }}" class="btn btn-secondary">Transfer Ticket</a>
+                </div>
             @elseif ($pendingTransfer || $ticketStatus === 'transfer_pending')
                 <p class="text-sm font-semibold text-muted">The entry QR is unavailable while this transfer is pending.</p>
+                @if ($pendingTransfer)
+                    <p class="text-sm text-muted">If you have lost the code, cancel this transfer and start again.</p>
+                    <form method="POST" action="{{ route('holder.transfers.cancel', $pendingTransfer) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-secondary">Cancel Transfer</button>
+                    </form>
+                @endif
             @elseif ($ticketStatus === 'used')
                 <p class="text-sm text-muted">This ticket has already been used.</p>
             @endif

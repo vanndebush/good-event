@@ -1,5 +1,12 @@
 import { initTicketQr } from './ticket-qr';
 import { initScanner } from './scanner';
+import { initTransfer } from './transfer';
+
+const transfer = document.querySelector('[data-transfer]');
+
+if (transfer) {
+    initTransfer(transfer);
+}
 
 const scanner = document.querySelector('[data-scanner]');
 
