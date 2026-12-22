@@ -48,6 +48,7 @@ export function initScanner(root) {
         stopCamera();
         cameraStatus.textContent = 'Camera stopped.';
         validateButton.disabled = true;
+        validateButton.setAttribute('aria-busy', 'true');
         tokenInput.disabled = true;
         info.hidden = true;
         title.textContent = 'Processing…';
@@ -93,6 +94,7 @@ export function initScanner(root) {
             showResult('Could not confirm admission', 'The connection failed or timed out. Check your connection and scan again. The server may have already processed this ticket.');
         } finally {
             clearTimeout(timeout);
+            validateButton.removeAttribute('aria-busy');
             if (controller === request) {
                 request = null;
                 phase = 'result';

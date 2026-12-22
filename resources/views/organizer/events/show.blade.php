@@ -13,7 +13,7 @@
                 <img src="{{ asset('storage/'.$event->banner_path) }}" alt="" class="card aspect-video w-full object-cover">
             @endif
             <div class="space-y-5">
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $event->title }}</h1>
+                <h1 class="page-title">{{ $event->title }}</h1>
                 <p class="whitespace-pre-line text-muted">{{ $event->description }}</p>
                 <dl class="grid gap-4 rounded-xl bg-cream p-5 sm:grid-cols-2">
                     <div><dt class="text-sm font-bold">Venue</dt><dd>{{ $event->venue }}</dd></div>

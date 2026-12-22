@@ -5,13 +5,13 @@
 @section('content')
     <section class="site-container py-10 sm:py-14" aria-labelledby="events-heading">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 id="events-heading" class="text-3xl font-extrabold tracking-tight sm:text-5xl">My Events</h1>
+            <h1 id="events-heading" class="page-title">My Events</h1>
             <a href="{{ route('organizer.events.create') }}" class="btn btn-primary">Create Event</a>
         </div>
 
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($events as $event)
-                <article class="card flex flex-col">
+                <article class="card interactive-card flex flex-col">
                     @if ($event->banner_path)
                         <img src="{{ asset('storage/'.$event->banner_path) }}" alt="" loading="lazy" class="aspect-video w-full object-cover">
                     @endif

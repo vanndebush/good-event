@@ -4,7 +4,7 @@
 
 @section('content')
     <header class="space-y-2">
-        <h1 class="text-3xl font-extrabold tracking-tight">Welcome back</h1>
+        <h1 class="page-title">Welcome back</h1>
         <p class="text-sm text-muted">Log in to your GoodEvent account.</p>
     </header>
 

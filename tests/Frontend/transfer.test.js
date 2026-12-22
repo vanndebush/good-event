@@ -9,7 +9,9 @@ test('transfer preserves a leading-zero code, displays validation, and sends onl
     const selectors = ['transfer-form', 'start-transfer', 'transfer-message', 'recipient-error',
         'transfer-pending', 'transfer-code', 'transfer-countdown', 'cancel-transfer'];
     const nodes = Object.fromEntries(selectors.map((key) => [key, Object.assign(new EventTarget(), {
-        hidden: false, disabled: false, textContent: '',
+        hidden: false, disabled: false, textContent: '', attributes: {},
+        setAttribute(name, value) { this.attributes[name] = value; },
+        removeAttribute(name) { delete this.attributes[name]; },
     })]));
     const input = { value: ' holder@example.test ', removeAttribute() {}, setAttribute() {}, focus() {} };
     const form = nodes['transfer-form'];

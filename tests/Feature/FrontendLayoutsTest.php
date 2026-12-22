@@ -42,6 +42,6 @@ test('the guest layout renders the content of an authentication page', function 
 
     $view->assertSee('GoodEvent')
         ->assertSee('Welcome back')
-        ->assertSee('Contact Us')
+        ->assertSee('All rights reserved.')
         ->assertDontSee('Log out');
 });

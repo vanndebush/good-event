@@ -4,14 +4,14 @@
 
 @section('content')
     <section class="site-container py-10 sm:py-14" aria-labelledby="transfers-heading">
-        <h1 id="transfers-heading" class="text-3xl font-extrabold tracking-tight sm:text-5xl">Transfers</h1>
+        <h1 id="transfers-heading" class="page-title">Transfers</h1>
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($transfers as $transfer)
                 @php
                     $incoming = $transfer->recipient_id === auth()->id();
                     $state = $transfer->status instanceof \BackedEnum ? $transfer->status->value : $transfer->status;
                 @endphp
-                <article class="card flex flex-col items-start gap-3 p-5">
+                <article class="card interactive-card flex flex-col items-start gap-3 p-5">
                     <span class="badge">{{ str($state)->title() }}</span>
                     <h2 class="text-xl font-bold">{{ $transfer->ticket->event->title }}</h2>
                     <p class="text-sm text-muted">

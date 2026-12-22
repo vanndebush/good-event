@@ -12,7 +12,7 @@
         <a href="{{ route('holder.transfers.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to Transfers</a>
         <article class="card mt-6 max-w-xl space-y-5 p-5 sm:p-8">
             <span class="badge">{{ str($state)->title() }}</span>
-            <h1 class="text-3xl font-extrabold tracking-tight">{{ $transfer->ticket->event->title }}</h1>
+            <h1 class="page-title">{{ $transfer->ticket->event->title }}</h1>
             <dl class="grid gap-4 rounded-xl bg-cream p-5 text-sm sm:grid-cols-2">
                 <div>
                     <dt class="font-bold">Sender</dt>

@@ -6,7 +6,7 @@
     <div class="site-container py-8 sm:py-12">
         <a href="{{ route('organizer.events.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to My Events</a>
         <section class="card mt-6 max-w-2xl space-y-6 p-5 sm:p-8" aria-labelledby="create-heading">
-            <h1 id="create-heading" class="text-3xl font-extrabold tracking-tight">Create Event</h1>
+            <h1 id="create-heading" class="page-title">Create Event</h1>
             @if (session('error'))
                 <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('error') }}</p>
             @endif

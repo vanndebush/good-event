@@ -8,9 +8,9 @@
 
         <section class="card mx-auto mt-6 max-w-lg space-y-5 p-5 sm:p-8"
             data-ticket-qr data-token-url="{{ route('holder.tickets.qr-token', $ticket) }}" aria-labelledby="qr-heading">
-            <h1 id="qr-heading" class="text-3xl font-extrabold tracking-tight">Entry QR</h1>
+            <h1 id="qr-heading" class="page-title">Entry QR</h1>
             <p class="break-all text-sm text-muted">Ticket {{ $ticket->id }}</p>
-            <img data-qr-image hidden alt="Your ticket entry QR" width="320" height="320" class="mx-auto h-auto max-w-full">
+            <img data-qr-image hidden alt="Your ticket entry QR" width="320" height="320" class="mx-auto h-auto max-w-full rounded-xl border border-line bg-white">
             <p data-qr-countdown class="text-center text-sm font-semibold tabular-nums"></p>
             <p data-qr-status role="status" class="text-sm text-muted">Loading your QR…</p>
             <button data-qr-retry type="button" hidden class="btn btn-secondary">Try again</button>

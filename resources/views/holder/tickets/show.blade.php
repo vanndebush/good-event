@@ -8,7 +8,7 @@
 
         <article class="card mt-6 max-w-2xl space-y-5 p-5 sm:p-8">
             <x-ticket-status :status="$ticket->status" />
-            <h1 class="text-3xl font-extrabold tracking-tight">{{ $ticket->event->title }}</h1>
+            <h1 class="page-title">{{ $ticket->event->title }}</h1>
 
             <dl class="grid gap-4 rounded-xl bg-cream p-5 sm:grid-cols-2">
                 <div>

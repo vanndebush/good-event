@@ -12,7 +12,7 @@
             @endif
 
             <div class="space-y-5">
-                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $event->title }}</h1>
+                <h1 class="page-title">{{ $event->title }}</h1>
                 <p class="max-w-prose whitespace-pre-line text-muted">{{ $event->description }}</p>
 
                 <dl class="grid gap-4 rounded-xl bg-cream p-5 sm:grid-cols-2">

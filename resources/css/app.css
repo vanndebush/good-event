@@ -9,6 +9,7 @@
     --color-coral-hover: #e96559;
     --color-navy: #242b45;
     --color-cream: #fff3e9;
+    --color-page: #fcfaf8;
     --color-blush: #f9dad4;
     --color-muted: #626777;
     --color-line: #e8dcd6;
@@ -19,9 +20,19 @@
     --color-success-surface: #e7f6ef;
     --container-site: 75rem;
     --shadow-card: 0 8px 24px rgb(23 25 35 / 0.12);
+    --shadow-panel: 0 12px 36px rgb(36 43 69 / 0.05);
+    --duration-ui: 180ms;
 }
 
 @layer base {
+    html {
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        @apply selection:bg-blush selection:text-navy;
+    }
+
     :focus-visible {
         @apply outline-2 outline-offset-4 outline-navy;
     }
@@ -37,11 +48,13 @@
     }
 
     .nav-link {
-        @apply block rounded-lg px-3 py-2 text-sm font-semibold text-muted hover:bg-cream hover:text-navy aria-[current=page]:bg-cream aria-[current=page]:text-navy;
+        @apply flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-muted transition-colors hover:bg-cream hover:text-navy aria-[current=page]:bg-cream aria-[current=page]:text-navy;
     }
 
     .btn {
-        @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-transparent px-4 py-2 text-center text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent px-5 py-2.5 text-center text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50;
+        transition-property: background-color, border-color, color, box-shadow;
+        transition-duration: var(--duration-ui);
     }
 
     .btn-primary {
@@ -53,14 +66,72 @@
     }
 
     .field {
-        @apply min-h-11 w-full rounded-lg border border-control bg-white px-3 py-2 text-navy placeholder:text-muted;
+        @apply min-h-12 w-full min-w-0 rounded-xl border border-control bg-white px-3.5 py-3 text-base text-navy transition-shadow placeholder:text-muted focus-visible:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
     }
 
     .card {
-        @apply overflow-hidden rounded-xl border border-line bg-white shadow-sm;
+        @apply overflow-hidden rounded-2xl border border-line bg-white shadow-panel;
+    }
+
+    .interactive-card {
+        @apply transition-shadow focus-within:shadow-card;
+        transition-duration: var(--duration-ui);
+    }
+
+    @media (hover: hover) {
+        .interactive-card:hover {
+            @apply shadow-card;
+        }
+    }
+
+    .btn[aria-busy="true"]::before {
+        content: '';
+        width: 0.875rem;
+        height: 0.875rem;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: busy-spin 800ms linear infinite;
+    }
+
+    @media (width < 64rem) {
+        .menu-panel {
+            opacity: 1;
+            transform: translateY(0);
+            transition-property: opacity, transform, display;
+            transition-duration: var(--duration-ui);
+            transition-behavior: allow-discrete;
+        }
+
+        .menu-panel.hidden {
+            opacity: 0;
+            transform: translateY(-0.5rem);
+        }
+
+        @starting-style {
+            .menu-panel:not(.hidden) {
+                opacity: 0;
+                transform: translateY(-0.5rem);
+            }
+        }
     }
 
     .badge {
-        @apply inline-flex w-fit rounded-full bg-blush px-3 py-1 text-xs font-bold text-navy;
+        @apply inline-flex w-fit items-center gap-1.5 rounded-full bg-blush px-3 py-1.5 text-xs font-bold leading-4 text-navy;
+    }
+
+    .page-title {
+        @apply text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl;
+    }
+}
+
+@keyframes busy-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

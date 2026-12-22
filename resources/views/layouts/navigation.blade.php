@@ -14,20 +14,20 @@
     };
 @endphp
 
-<header class="relative z-10 border-b border-line bg-white">
-    <div class="site-container flex min-h-17 items-center justify-between gap-4 md:min-h-19">
+<header class="sticky top-0 z-20 border-b border-line bg-white">
+    <div class="site-container flex min-h-17 items-center justify-between gap-4 lg:min-h-19">
         @include('layouts.brand')
 
-        <button type="button" class="btn btn-secondary md:hidden" aria-expanded="false"
+        <button type="button" class="btn btn-secondary lg:hidden" aria-expanded="false"
             aria-controls="primary-navigation" data-menu-toggle>
             Menu
         </button>
 
         <nav id="primary-navigation" aria-label="Primary"
-            class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-white p-4 shadow-card md:static md:flex md:flex-row md:items-center md:border-0 md:p-0 md:shadow-none">
+            class="menu-panel absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-white p-4 shadow-card lg:static lg:flex lg:flex-row lg:items-center lg:border-0 lg:p-0 lg:shadow-none">
             @foreach ($links as $route => $label)
                 @if (Route::has($route))
-                    <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs($route)) aria-current="page" @endif>
+                    <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs(str_replace('.index', '.*', $route))) aria-current="page" @endif>
                         {{ $label }}
                         @if ($route === 'holder.transfers.index' && isset($transfers))
                             @php
@@ -48,7 +48,6 @@
                 @else
                     <a href="{{ route('home') }}#upcoming-events" class="nav-link">Explore Events</a>
                 @endif
-                <a href="#contact" class="nav-link">Contact Us</a>
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}" class="nav-link">Sign up</a>
                 @endif
@@ -56,6 +55,9 @@
                     <a href="{{ route('login') }}" class="btn btn-primary">Log in</a>
                 @endif
             @else
+                <span class="max-w-44 truncate px-3 py-2 text-sm font-semibold" title="{{ auth()->user()->name }}">
+                    {{ auth()->user()->name }}
+                </span>
                 @if (Route::has('logout'))
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

@@ -20,6 +20,7 @@ export function initTransfer(root) {
         }
         submitted = true;
         button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
         error.hidden = true;
         input.removeAttribute('aria-invalid');
         message.textContent = 'Starting transfer…';
@@ -52,6 +53,7 @@ export function initTransfer(root) {
                 message.textContent = '';
                 submitted = false;
                 button.disabled = false;
+                button.removeAttribute('aria-busy');
                 return;
             }
             if (response.status !== 201 || response.redirected || typeof data.transfer_id !== 'string'
@@ -86,6 +88,7 @@ export function initTransfer(root) {
             message.textContent = 'Could not confirm the transfer result. Check ticket status before starting another transfer. If the transfer is pending and the code is lost, cancel it from the ticket page.';
         } finally {
             clearTimeout(timeout);
+            button.removeAttribute('aria-busy');
             if (request === controller) {
                 request = null;
             }

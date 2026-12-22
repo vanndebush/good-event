@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="site-container py-10 sm:py-14" data-scanner data-scan-url="{{ route('staff.scan') }}">
-        <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Ticket Scanner</h1>
+        <h1 class="page-title">Ticket Scanner</h1>
         <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <section class="card space-y-5 p-5 sm:p-8" aria-labelledby="scanner-heading">
                 <h2 id="scanner-heading" class="text-xl font-bold">Scan entry QR</h2>
@@ -22,7 +22,7 @@
                 </form>
             </section>
 
-            <section class="card space-y-4 p-5 sm:p-8" aria-labelledby="result-heading">
+            <section class="card space-y-4 p-5 sm:p-8 lg:sticky lg:top-25" aria-labelledby="result-heading">
                 <h2 id="result-heading" class="text-xl font-bold">Validation Result</h2>
                 <div data-result class="rounded-lg border border-line bg-cream p-4" role="status">
                     <h3 data-result-title class="text-lg font-bold">Waiting for scan</h3>

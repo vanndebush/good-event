@@ -9,12 +9,14 @@ export function initCreateEvent(form) {
         }
         submitting = true;
         button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
         button.textContent = 'Creating event…';
     });
 
     window.addEventListener('pageshow', () => {
         submitting = false;
         button.disabled = false;
+        button.removeAttribute('aria-busy');
         button.textContent = 'Create Event';
     });
 }

@@ -1,11 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="bg-cream py-16 text-center sm:py-24">
-        <div class="site-container">
-            <h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">Find events worth showing up for.</h1>
-            <p class="mx-auto mt-4 max-w-xl text-lg text-muted">Find upcoming events and explore their dates and venues.</p>
-            <a href="#upcoming-events" class="btn btn-primary mt-6">Explore Events</a>
+    @php
+        $featured = $events->first(fn ($event) => filled($event->banner_path));
+    @endphp
+    <section class="border-b border-line bg-cream py-12 sm:py-20">
+        <div class="site-container grid items-center gap-10 {{ $featured ? 'lg:grid-cols-2' : '' }}">
+            <div class="max-w-2xl">
+                <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-balance sm:text-6xl">Find events worth showing up for<span class="text-coral">.</span></h1>
+                <p class="mt-5 max-w-lg text-lg leading-relaxed text-muted">Find upcoming events and explore their dates and venues.</p>
+                <a href="#upcoming-events" class="btn btn-primary mt-7">Explore Events <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            @if ($featured)
+                <figure class="card">
+                    <img src="{{ asset('storage/'.$featured->banner_path) }}" alt="" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
+                    <figcaption class="flex flex-wrap items-center justify-between gap-3 bg-white p-5">
+                        <span class="font-bold">{{ $featured->title }}</span>
+                        <span class="text-sm text-muted">{{ $featured->venue }}</span>
+                    </figcaption>
+                </figure>
+            @endif
         </div>
     </section>
 

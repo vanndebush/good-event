@@ -31,7 +31,11 @@ test('scanner uses server results, prevents duplicate submissions, and releases 
         'result', 'result-title', 'result-message', 'ticket-info', 'event-title', 'ticket-id', 'owner-name', 'scan-form'];
     const nodes = Object.fromEntries(names.map((name) => {
         const element = new EventTarget();
-        Object.assign(element, { disabled: false, hidden: false, textContent: '', value: '', focus() {} });
+        Object.assign(element, {
+            disabled: false, hidden: false, textContent: '', value: '', attributes: {}, focus() {},
+            setAttribute(name, value) { this.attributes[name] = value; },
+            removeAttribute(name) { delete this.attributes[name]; },
+        });
         return [name, element];
     }));
     const window = new EventTarget();

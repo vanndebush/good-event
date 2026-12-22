@@ -3,6 +3,18 @@ import { initScanner } from './scanner';
 import { initTransfer } from './transfer';
 import { initCreateEvent } from './create-event';
 
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const label = button.getAttribute('aria-label').replace(/^Show /, '');
+    button.addEventListener('click', () => {
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.textContent = visible ? 'Hide' : 'Show';
+        button.setAttribute('aria-pressed', String(visible));
+        button.setAttribute('aria-label', (visible ? 'Hide ' : 'Show ') + label);
+    });
+});
+
 const createEvent = document.querySelector('[data-create-event]');
 
 if (createEvent) {
@@ -40,11 +52,13 @@ if (claimForm) {
         }
 
         claimButton.disabled = true;
+        claimButton.setAttribute('aria-busy', 'true');
         claimButton.textContent = 'Claiming…';
     });
 
     window.addEventListener('pageshow', () => {
         claimButton.disabled = false;
+        claimButton.removeAttribute('aria-busy');
         claimButton.textContent = 'Claim Ticket';
     });
 }

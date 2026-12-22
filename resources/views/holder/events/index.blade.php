@@ -5,7 +5,7 @@
 @section('content')
     <section class="bg-cream py-10 sm:py-14">
         <div class="site-container">
-            <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">Explore Events</h1>
+            <h1 class="page-title">Explore Events</h1>
         </div>
     </section>
 

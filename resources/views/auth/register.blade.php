@@ -4,7 +4,7 @@
 
 @section('content')
     <header class="space-y-2">
-        <h1 class="text-3xl font-extrabold tracking-tight">Create your account</h1>
+        <h1 class="page-title">Create your account</h1>
         <p class="text-sm text-muted">Sign up to discover events and manage your tickets.</p>
     </header>
 
