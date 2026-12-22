@@ -56,3 +56,8 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## GoodEvent frontend dependencies
+
+The ticket QR page uses [qrcode](https://github.com/soldair/node-qrcode) (MIT) to encode the server-provided token as a PNG. Install dependencies with `npm install` and compile the frontend with `npm run build`. The package is bundled locally by Vite.
+
+Run the QR lifecycle check with `node --test tests/Frontend/ticket-qr.test.js`.

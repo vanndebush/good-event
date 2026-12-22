@@ -1,3 +1,11 @@
+import { initTicketQr } from './ticket-qr';
+
+const ticketQr = document.querySelector('[data-ticket-qr]');
+
+if (ticketQr) {
+    initTicketQr(ticketQr);
+}
+
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const claimForm = document.querySelector('[data-claim-form]');
 
