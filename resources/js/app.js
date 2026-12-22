@@ -1,6 +1,13 @@
 import { initTicketQr } from './ticket-qr';
 import { initScanner } from './scanner';
 import { initTransfer } from './transfer';
+import { initCreateEvent } from './create-event';
+
+const createEvent = document.querySelector('[data-create-event]');
+
+if (createEvent) {
+    initCreateEvent(createEvent);
+}
 
 const transfer = document.querySelector('[data-transfer]');
 
