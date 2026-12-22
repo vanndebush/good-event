@@ -1,0 +1,43 @@
+@extends('layouts.app')
+
+@section('title', $event->title.' — GoodEvent')
+
+@section('content')
+    <div class="site-container py-8 sm:py-12">
+        <a href="{{ route('holder.events.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to Explore Events</a>
+
+        <article class="mt-6 grid items-start gap-6 {{ $event->banner_path ? 'lg:grid-cols-[3fr_2fr]' : '' }}">
+            @if ($event->banner_path)
+                <img src="{{ asset('storage/'.$event->banner_path) }}" alt="" class="card aspect-video w-full object-cover">
+            @endif
+
+            <div class="space-y-5">
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{{ $event->title }}</h1>
+                <p class="max-w-prose whitespace-pre-line text-muted">{{ $event->description }}</p>
+
+                <dl class="grid gap-4 rounded-xl bg-cream p-5 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-sm font-bold">Date and time</dt>
+                        <dd class="text-muted">
+                            <time datetime="{{ $event->starts_at->toIso8601String() }}">
+                                {{ $event->starts_at->setTimezone('Asia/Jakarta')->format('D, d M Y · H:i') }} WIB
+                            </time>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-bold">Venue</dt>
+                        <dd class="text-muted">{{ $event->venue }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-bold">Availability</dt>
+                        <dd>{{ $availableCount > 0 ? $availableCount.' available' : 'No tickets remaining' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-bold">Your tickets</dt>
+                        <dd>{{ $ownedCount }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </article>
+    </div>
+@endsection

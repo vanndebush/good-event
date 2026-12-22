@@ -34,7 +34,11 @@
             @endforeach
 
             @guest
-                <a href="{{ route('home') }}#categories" class="nav-link">Categories</a>
+                @if (Route::has('events.index'))
+                    <a href="{{ route('home') }}#categories" class="nav-link">Categories</a>
+                @else
+                    <a href="{{ route('home') }}#upcoming-events" class="nav-link">Explore Events</a>
+                @endif
                 <a href="#contact" class="nav-link">Contact Us</a>
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}" class="nav-link">Sign up</a>
