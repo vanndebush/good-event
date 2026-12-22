@@ -29,6 +29,15 @@
                 @if (Route::has($route))
                     <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs($route)) aria-current="page" @endif>
                         {{ $label }}
+                        @if ($route === 'holder.transfers.index' && isset($transfers))
+                            @php
+                                $incomingCount = $transfers->filter(function ($transfer) {
+                                    $status = $transfer->status instanceof \BackedEnum ? $transfer->status->value : $transfer->status;
+                                    return $transfer->recipient_id === auth()->id() && $status === 'pending' && $transfer->expires_at->isFuture();
+                                })->count();
+                            @endphp
+                            <span class="badge" aria-label="{{ $incomingCount }} incoming pending transfers">{{ $incomingCount }}</span>
+                        @endif
                     </a>
                 @endif
             @endforeach
