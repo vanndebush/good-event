@@ -1,4 +1,24 @@
 const menuToggle = document.querySelector('[data-menu-toggle]');
+const claimForm = document.querySelector('[data-claim-form]');
+
+if (claimForm) {
+    const claimButton = claimForm.querySelector('button[type="submit"]');
+
+    claimForm.addEventListener('submit', (event) => {
+        if (claimButton.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        claimButton.disabled = true;
+        claimButton.textContent = 'Claiming…';
+    });
+
+    window.addEventListener('pageshow', () => {
+        claimButton.disabled = false;
+        claimButton.textContent = 'Claim Ticket';
+    });
+}
 
 if (menuToggle) {
     const menu = document.getElementById(menuToggle.getAttribute('aria-controls'));

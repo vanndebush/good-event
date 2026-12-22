@@ -7,6 +7,7 @@ test('the event views use backend fields, holder routes, and WIB', function () {
     $this->withoutVite();
     Route::get('/holder/events', fn () => '')->name('holder.events.index');
     Route::get('/holder/events/{event}', fn () => '')->name('holder.events.show');
+    Route::post('/holder/events/{event}/claim', fn () => '')->name('holder.events.claim');
     Route::getRoutes()->refreshNameLookups();
 
     $event = new class extends Model
@@ -35,5 +36,14 @@ test('the event views use backend fields, holder routes, and WIB', function () {
 
     $this->view('holder.events.show', ['event' => $event, 'availableCount' => 0, 'ownedCount' => 2])
         ->assertSee('No tickets remaining')
-        ->assertSee('Your tickets');
+        ->assertSee('Your tickets')
+        ->assertDontSee('data-claim-form', false);
+
+    $this->view('holder.events.show', ['event' => $event, 'availableCount' => 2, 'ownedCount' => 5])
+        ->assertSee('You have reached the ticket limit for this event.')
+        ->assertDontSee('data-claim-form', false);
+
+    $this->view('holder.events.show', ['event' => $event, 'availableCount' => 2, 'ownedCount' => 1])
+        ->assertSee('/holder/events/42/claim')
+        ->assertSee('Claim Ticket');
 });

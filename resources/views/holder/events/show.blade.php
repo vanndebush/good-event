@@ -37,6 +37,19 @@
                         <dd>{{ $ownedCount }}</dd>
                     </div>
                 </dl>
+
+                @if (session('error'))
+                    <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('error') }}</p>
+                @endif
+
+                @if ($availableCount > 0 && $ownedCount < config('ticketing.max_tickets_per_event', 5))
+                    <form method="POST" action="{{ route('holder.events.claim', $event) }}" data-claim-form>
+                        @csrf
+                        <button type="submit" class="btn btn-primary">Claim Ticket</button>
+                    </form>
+                @elseif ($availableCount > 0)
+                    <p class="text-sm font-semibold text-muted">You have reached the ticket limit for this event.</p>
+                @endif
             </div>
         </article>
     </div>
