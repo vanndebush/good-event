@@ -3,9 +3,9 @@
 @section('title', 'Sign up — GoodEvent')
 
 @section('content')
-    <header class="space-y-2">
-        <h1 class="page-title">Create your account</h1>
-        <p class="text-sm text-muted">Sign up to discover events and manage your tickets.</p>
+    <header class="space-y-2 text-center">
+        <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Create your account</h1>
+        <p class="text-sm leading-relaxed text-muted">Discover events and keep your tickets in one place.</p>
     </header>
 
     @if (session('error'))
