@@ -1,8 +1,8 @@
 @extends('layouts.base')
 
 @section('body')
-    <div class="grid min-h-dvh flex-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <aside class="flex flex-col bg-navy px-6 py-6 text-white sm:px-10 lg:px-14 lg:py-10">
+    <div class="grid min-h-dvh flex-1 grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-1">
+        <aside class="flex flex-col bg-navy px-6 py-4 text-white sm:px-10 lg:px-14 lg:py-10">
             <a href="{{ route('home') }}" class="w-fit text-2xl font-extrabold tracking-tight focus-visible:outline-coral">GoodEvent<span class="text-coral">.</span></a>
             <div class="hidden flex-1 items-center py-12 lg:flex">
                 <div class="max-w-md space-y-6">
