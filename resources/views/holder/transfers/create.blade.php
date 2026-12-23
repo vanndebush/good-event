@@ -4,9 +4,13 @@
 
 @section('content')
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('holder.tickets.show', $ticket) }}" class="text-sm font-semibold hover:underline">&larr; Back to Ticket</a>
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-lg items-center gap-2 text-sm text-muted">
+            <a href="{{ route('holder.tickets.show', $ticket) }}" class="font-semibold hover:text-navy hover:underline">Ticket details</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-navy" aria-current="page">Transfer Ticket</span>
+        </nav>
 
-        <section class="card mt-6 max-w-lg space-y-5 p-5 sm:p-8" aria-labelledby="transfer-heading" data-transfer>
+        <section class="card mx-auto mt-6 max-w-lg space-y-5 p-5 sm:p-8" aria-labelledby="transfer-heading" data-transfer>
             <h1 id="transfer-heading" class="page-title">Transfer Ticket</h1>
             <p class="break-all text-sm text-muted">Ticket {{ $ticket->id }}</p>
             <p class="text-sm text-muted">Send this ticket to another holder. Your entry QR will be unavailable while the transfer is pending.</p>
