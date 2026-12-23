@@ -9,8 +9,12 @@
     @endphp
 
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('holder.transfers.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to Transfers</a>
-        <article class="card mt-6 max-w-xl space-y-5 p-5 sm:p-8">
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-xl items-center gap-2 text-sm text-muted">
+            <a href="{{ route('holder.transfers.index') }}" class="font-semibold hover:text-navy hover:underline">Transfers</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-navy" aria-current="page">Transfer details</span>
+        </nav>
+        <article class="card mx-auto mt-6 max-w-xl space-y-5 p-5 sm:p-8">
             <span class="badge">{{ str($state)->title() }}</span>
             <h1 class="page-title">{{ $transfer->ticket->event->title }}</h1>
             <dl class="grid gap-4 rounded-xl bg-cream p-5 text-sm sm:grid-cols-2">
