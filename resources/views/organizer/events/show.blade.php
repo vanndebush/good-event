@@ -4,7 +4,11 @@
 
 @section('content')
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('organizer.events.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to My Events</a>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-muted">
+            <a href="{{ route('organizer.events.index') }}" class="font-semibold hover:text-navy hover:underline">My Events</a>
+            <span aria-hidden="true">/</span>
+            <span class="truncate text-navy" aria-current="page">{{ $event->title }}</span>
+        </nav>
         @if (session('success'))
             <p role="status" class="mt-5 rounded-lg bg-cream p-3 text-sm">{{ session('success') }}</p>
         @endif

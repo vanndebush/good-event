@@ -24,7 +24,11 @@
                     </div>
                 </article>
             @empty
-                <p class="card bg-cream p-6 text-muted sm:col-span-2 lg:col-span-3">You have not created any events yet.</p>
+                <div class="card flex min-h-64 flex-col items-center justify-center bg-cream px-6 py-12 text-center sm:col-span-2 lg:col-span-3">
+                    <h2 class="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">You have not created any events yet.</h2>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">Create your first event to start issuing tickets.</p>
+                    <a href="{{ route('organizer.events.create') }}" class="btn btn-primary mt-6">Create Event</a>
+                </div>
             @endforelse
         </div>
     </section>

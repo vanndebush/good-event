@@ -4,8 +4,12 @@
 
 @section('content')
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('organizer.events.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to My Events</a>
-        <section class="card mt-6 max-w-2xl space-y-6 p-5 sm:p-8" aria-labelledby="create-heading">
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-2xl items-center gap-2 text-sm text-muted">
+            <a href="{{ route('organizer.events.index') }}" class="font-semibold hover:text-navy hover:underline">My Events</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-navy" aria-current="page">Create Event</span>
+        </nav>
+        <section class="card mx-auto mt-6 max-w-2xl space-y-6 p-5 sm:p-8" aria-labelledby="create-heading">
             <h1 id="create-heading" class="page-title">Create Event</h1>
             @if (session('error'))
                 <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('error') }}</p>
