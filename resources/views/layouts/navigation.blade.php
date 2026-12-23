@@ -32,16 +32,11 @@
             class="menu-panel absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-white p-4 shadow-card lg:static lg:flex lg:flex-row lg:items-center lg:border-0 lg:p-0 lg:shadow-none">
             @foreach ($links as $route => $label)
                 @if (Route::has($route))
-                    <a href="{{ route($route) }}" class="nav-link" @if (request()->routeIs(str_replace('.index', '.*', $route))) aria-current="page" @endif>
+                    <a href="{{ route($route) }}" class="nav-link {{ $route === 'holder.transfers.index' ? 'gap-1' : '' }}" @if (request()->routeIs(str_replace('.index', '.*', $route))) aria-current="page" @endif>
                         {{ $label }}
-                        @if ($route === 'holder.transfers.index' && isset($transfers))
-                            @php
-                                $incomingCount = $transfers->filter(function ($transfer) {
-                                    $status = $transfer->status instanceof \BackedEnum ? $transfer->status->value : $transfer->status;
-                                    return $transfer->recipient_id === auth()->id() && $status === 'pending' && $transfer->expires_at->isFuture();
-                                })->count();
-                            @endphp
-                            <span class="badge" aria-label="{{ $incomingCount }} incoming pending transfers">{{ $incomingCount }}</span>
+                        @if ($route === 'holder.transfers.index' && ($pendingIncomingTransfersCount ?? 0) > 0)
+                            <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-coral px-1.5 text-xs font-bold leading-5 text-navy"
+                                aria-label="{{ $pendingIncomingTransfersCount }} incoming pending transfers">{{ $pendingIncomingTransfersCount }}</span>
                         @endif
                     </a>
                 @endif
