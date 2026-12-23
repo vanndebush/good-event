@@ -7,5 +7,7 @@
         @yield('content')
     </main>
 
-    @include('layouts.footer')
+    @unless (request()->routeIs('staff.scanner'))
+        @include('layouts.footer')
+    @endunless
 @endsection

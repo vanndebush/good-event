@@ -45,11 +45,29 @@
                 @if (session('error'))
                     <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('error') }}</p>
                 @endif
+                @if (session('errors')?->has('quantity'))
+                    <p role="alert" class="rounded-lg bg-danger-surface p-3 text-sm text-danger">{{ session('errors')->first('quantity') }}</p>
+                @endif
 
                 @if ($availableCount > 0 && $ownedCount < config('ticketing.max_tickets_per_event', 5))
-                    <form method="POST" action="{{ route('holder.events.claim', $event) }}" data-claim-form>
+                    @php($maxQuantity = min($availableCount, (int) config('ticketing.max_tickets_per_event', 5) - $ownedCount))
+                    <form method="POST" action="{{ route('holder.events.claim', $event) }}" data-claim-form class="flex flex-wrap items-end gap-3">
                         @csrf
-                        <button type="submit" class="btn btn-primary">Buy Ticket</button>
+                        <div>
+                            <label for="ticket-quantity" class="mb-1 block text-sm font-bold">Number of tickets</label>
+                            <div class="relative">
+                                <select id="ticket-quantity" name="quantity" class="field min-w-32 appearance-none pr-10" required>
+                                    @for ($quantity = 1; $quantity <= $maxQuantity; $quantity++)
+                                        <option value="{{ $quantity }}" @selected((int) old('quantity', 1) === $quantity)>{{ $quantity }}</option>
+                                    @endfor
+                                </select>
+                                <svg aria-hidden="true" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Buy Tickets</button>
+                        <p class="w-full text-sm text-muted">You can hold up to 5 tickets for this event.</p>
                     </form>
                 @elseif ($availableCount > 0)
                     <p class="text-sm font-semibold text-muted">You have reached the ticket limit for this event.</p>

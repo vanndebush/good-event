@@ -18,7 +18,6 @@ export function initScanner(root) {
     const resultIcon = find('[data-result-icon]');
     const resultCheck = find('[data-result-check]');
     const resultCross = find('[data-result-cross]');
-    const layout = find('[data-scan-layout]');
     const resultPanel = result.closest('section');
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
@@ -41,20 +40,18 @@ export function initScanner(root) {
 
     function showResult(heading, detail, valid = false) {
         scanInput.hidden = true;
-        layout.className = 'mx-auto mt-6 max-w-xl';
-        resultPanel.classList.remove('lg:sticky', 'lg:top-25');
+        resultPanel.hidden = false;
         resultIcon.hidden = false;
-        resultIcon.className = `mb-4 flex h-16 w-16 items-center justify-center rounded-full text-white ${valid ? 'bg-success' : 'bg-danger'}`;
+        resultIcon.className = `mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full text-white ${valid ? 'bg-success' : 'bg-danger'}`;
         resultCheck.hidden = !valid;
         resultCross.hidden = valid;
-        window.location.hash = 'scan-result';
         title.textContent = heading;
         message.textContent = detail;
         help.hidden = valid;
         help.textContent = valid ? '' : 'Check the ticket and ask the holder to show a fresh QR, then scan again.';
         result.className = valid
-            ? 'rounded-lg border border-success bg-success-surface p-4 text-success'
-            : 'rounded-lg border border-danger bg-danger-surface p-4 text-danger';
+            ? 'flex w-full flex-col items-center rounded-xl border border-success bg-success-surface p-4 text-center text-success'
+            : 'flex w-full flex-col items-center rounded-xl border border-danger bg-danger-surface p-4 text-center text-danger';
     }
 
     async function validate(token) {
@@ -68,6 +65,8 @@ export function initScanner(root) {
         validateButton.setAttribute('aria-busy', 'true');
         tokenInput.disabled = true;
         info.hidden = true;
+        scanInput.hidden = true;
+        resultPanel.hidden = false;
         title.textContent = 'Processing…';
         message.textContent = 'Checking this ticket with the server.';
         const controller = new AbortController();
@@ -199,23 +198,21 @@ export function initScanner(root) {
     });
     againButton.addEventListener('click', () => {
         scanInput.hidden = false;
-        layout.className = 'mt-6 grid items-start gap-6 lg:grid-cols-2';
-        resultPanel.classList.add('lg:sticky', 'lg:top-25');
+        resultPanel.hidden = true;
         resultIcon.hidden = true;
         resultCheck.hidden = true;
         resultCross.hidden = true;
-        window.location.hash = 'scanner';
         phase = 'idle';
         againButton.hidden = true;
         validateButton.disabled = false;
         tokenInput.disabled = false;
         tokenInput.value = '';
         info.hidden = true;
-        result.className = 'rounded-lg border border-line bg-cream p-4';
+        result.className = 'flex w-full flex-col items-center rounded-xl border border-line bg-cream p-4 text-center';
         title.textContent = 'Waiting for scan';
         message.textContent = 'Start the camera or enter another token.';
         startButton.disabled = false;
-        tokenInput.focus();
+        startButton.focus();
     });
     window.addEventListener('pagehide', () => {
         stopCamera();
