@@ -66,6 +66,14 @@ export function initTicketQr(root) {
                 clearInterval(interval);
                 hideQr();
                 status.textContent = data.message || 'This QR is unavailable. Return to your tickets or log in again.';
+                if (response.status === 409 && data.code === 'TICKET_USED' && !response.redirected) {
+                    window.location.replace(root.dataset.ticketUrl);
+                } else {
+                    const rejected = root.querySelector('[data-qr-rejected]');
+                    if (rejected) {
+                        rejected.hidden = false;
+                    }
+                }
                 return;
             }
 

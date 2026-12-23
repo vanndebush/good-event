@@ -10,7 +10,7 @@
             'holder.transfers.index' => 'Transfers',
         ],
         'staff' => ['staff.scanner' => 'Scanner'],
-        default => ['events.index' => 'Explore Events'],
+        default => [],
     };
 @endphp
 
@@ -45,8 +45,6 @@
             @guest
                 @if (Route::has('events.index'))
                     <a href="{{ route('home') }}#categories" class="nav-link">Categories</a>
-                @else
-                    <a href="{{ route('home') }}#upcoming-events" class="nav-link">Explore Events</a>
                 @endif
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}" class="nav-link">Sign up</a>

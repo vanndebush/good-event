@@ -7,7 +7,6 @@
         @if (Route::has('events.index'))
             <nav aria-label="Explore">
                 <ul class="flex flex-wrap gap-5 text-sm text-white/80">
-                    <li><a href="{{ route('events.index') }}" class="hover:underline focus-visible:outline-white">Explore Events</a></li>
                     <li><a href="{{ route('events.index') }}#events-search-input" class="hover:underline focus-visible:outline-white">Search</a></li>
                 </ul>
             </nav>

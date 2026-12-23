@@ -57,7 +57,17 @@
                     </form>
                 @endif
             @elseif ($ticketStatus === 'used')
-                <p class="text-sm text-muted">This ticket has already been used.</p>
+                <section role="status" class="rounded-2xl border border-success/20 bg-success-surface px-5 py-8 text-center">
+                    <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-success text-white shadow-lg shadow-success/15">
+                        <svg aria-hidden="true" class="h-11 w-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m5 12 4 4L19 6" />
+                        </svg>
+                    </div>
+                    <p class="mt-5 text-xs font-bold tracking-widest text-success uppercase">Entry confirmed</p>
+                    <h2 class="mt-2 text-2xl font-extrabold text-success">You're checked in!</h2>
+                    <p class="mt-3 text-sm text-muted">This ticket has already been used.</p>
+                    <p class="mt-1 text-sm text-muted">Your entry is recorded. Enjoy the event!</p>
+                </section>
             @endif
         </article>
     </div>
