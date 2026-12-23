@@ -14,12 +14,15 @@
                     <button data-start-camera type="button" class="btn btn-primary">Start Camera</button>
                     <button data-stop-camera type="button" hidden class="btn btn-secondary">Stop Camera</button>
                 </div>
-                <form data-scan-form class="space-y-3">
-                    <label for="manual-token" class="block text-sm font-semibold">QR token</label>
-                    <textarea id="manual-token" name="qr_token" data-token class="field min-h-28" rows="4"
-                        maxlength="512" required spellcheck="false" autocomplete="off"></textarea>
-                    <button data-validate type="submit" class="btn btn-secondary">Validate Ticket</button>
-                </form>
+                <details class="rounded-xl border border-line bg-page p-4">
+                    <summary class="cursor-pointer text-sm font-semibold text-navy">Can't use the camera? Enter QR token manually</summary>
+                    <form data-scan-form class="mt-4 space-y-3">
+                        <label for="manual-token" class="block text-sm font-semibold">QR token</label>
+                        <textarea id="manual-token" name="qr_token" data-token class="field min-h-28" rows="4"
+                            maxlength="512" required spellcheck="false" autocomplete="off"></textarea>
+                        <button data-validate type="submit" class="btn btn-secondary">Validate Ticket</button>
+                    </form>
+                </details>
             </section>
 
             <section class="card space-y-4 p-5 sm:p-8 lg:sticky lg:top-25" aria-labelledby="result-heading">
