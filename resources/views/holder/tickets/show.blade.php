@@ -4,9 +4,16 @@
 
 @section('content')
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('holder.tickets.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to My Tickets</a>
+        <nav aria-label="Breadcrumb" class="mx-auto flex max-w-xl items-center gap-2 text-sm text-muted">
+            <a href="{{ route('holder.tickets.index') }}" class="font-semibold hover:text-navy hover:underline">My Tickets</a>
+            <span aria-hidden="true">/</span>
+            <span class="truncate text-navy" aria-current="page">{{ $ticket->event->title }}</span>
+        </nav>
 
-        <article class="card mt-6 max-w-2xl space-y-5 p-5 sm:p-8">
+        <article class="card mx-auto mt-5 max-w-xl space-y-5 p-4 sm:p-7">
+            @if ($ticket->event->banner_path)
+                <img src="{{ asset('storage/'.$ticket->event->banner_path) }}" alt="" class="aspect-video w-full rounded-xl object-cover">
+            @endif
             <x-ticket-status :status="$ticket->status" />
             <h1 class="page-title">{{ $ticket->event->title }}</h1>
 
@@ -43,9 +50,9 @@
             @endphp
 
             @if ($ticketStatus === 'active' && ! $pendingTransfer)
-                <div class="flex flex-wrap gap-3">
-                    <a href="{{ route('holder.tickets.qr', $ticket) }}" class="btn btn-primary">Show Entry QR</a>
-                    <a href="{{ route('holder.transfers.create', $ticket) }}" class="btn btn-secondary">Transfer Ticket</a>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <a href="{{ route('holder.tickets.qr', $ticket) }}" class="btn btn-primary w-full">Show Entry QR</a>
+                    <a href="{{ route('holder.transfers.create', $ticket) }}" class="btn btn-secondary w-full">Transfer Ticket</a>
                 </div>
             @elseif ($pendingTransfer || $ticketStatus === 'transfer_pending')
                 <p class="text-sm font-semibold text-muted">The entry QR is unavailable while this transfer is pending.</p>
