@@ -45,5 +45,5 @@ test('the event views use backend fields, holder routes, and WIB', function () {
 
     $this->view('holder.events.show', ['event' => $event, 'availableCount' => 2, 'ownedCount' => 1])
         ->assertSee('/holder/events/42/claim')
-        ->assertSee('Claim Ticket');
+        ->assertSee('Buy Ticket');
 });

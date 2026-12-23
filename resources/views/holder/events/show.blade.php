@@ -4,7 +4,11 @@
 
 @section('content')
     <div class="site-container py-8 sm:py-12">
-        <a href="{{ route('holder.events.index') }}" class="text-sm font-semibold hover:underline">&larr; Back to Explore Events</a>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-muted">
+            <a href="{{ route('holder.events.index') }}" class="font-semibold hover:text-navy hover:underline">Explore Events</a>
+            <span aria-hidden="true">/</span>
+            <span class="truncate text-navy" aria-current="page">{{ $event->title }}</span>
+        </nav>
 
         <article class="mt-6 grid items-start gap-6 {{ $event->banner_path ? 'lg:grid-cols-[3fr_2fr]' : '' }}">
             @if ($event->banner_path)
@@ -45,7 +49,7 @@
                 @if ($availableCount > 0 && $ownedCount < config('ticketing.max_tickets_per_event', 5))
                     <form method="POST" action="{{ route('holder.events.claim', $event) }}" data-claim-form>
                         @csrf
-                        <button type="submit" class="btn btn-primary">Claim Ticket</button>
+                        <button type="submit" class="btn btn-primary">Buy Ticket</button>
                     </form>
                 @elseif ($availableCount > 0)
                     <p class="text-sm font-semibold text-muted">You have reached the ticket limit for this event.</p>

@@ -15,7 +15,7 @@
         @endif
         @if ($href)
             <div class="mt-auto border-t border-line pt-4">
-                <a href="{{ $href }}" class="btn btn-secondary w-full" aria-label="View event {{ $event->title }}">View Event <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ $href }}" class="btn btn-secondary w-full" aria-label="View event {{ $event->title }}">View Event</a>
             </div>
         @endif
     </div>

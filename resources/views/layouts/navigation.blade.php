@@ -18,9 +18,14 @@
     <div class="site-container flex min-h-17 items-center justify-between gap-4 lg:min-h-19">
         @include('layouts.brand')
 
-        <button type="button" class="btn btn-secondary lg:hidden" aria-expanded="false"
+        <button type="button" class="btn btn-secondary px-3 lg:hidden" aria-expanded="false" aria-label="Menu"
             aria-controls="primary-navigation" data-menu-toggle>
-            Menu
+            <svg data-menu-icon-open aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg data-menu-icon-close aria-hidden="true" class="hidden h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 5l14 14M19 5 5 19" />
+            </svg>
         </button>
 
         <nav id="primary-navigation" aria-label="Primary"
@@ -53,8 +58,11 @@
                     <a href="{{ route('login') }}" class="btn btn-primary">Log in</a>
                 @endif
             @else
-                <span class="max-w-44 truncate px-3 py-2 text-sm font-semibold" title="{{ auth()->user()->name }}">
-                    {{ auth()->user()->name }}
+                <span class="flex min-w-0 items-center gap-2 px-3 py-2 text-sm font-semibold" title="{{ auth()->user()->name }}">
+                    <span aria-hidden="true" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white">
+                        {{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}
+                    </span>
+                    <span class="max-w-32 truncate">{{ auth()->user()->name }}</span>
                 </span>
                 @if (Route::has('logout'))
                     <form method="POST" action="{{ route('logout') }}">

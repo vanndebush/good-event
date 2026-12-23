@@ -15,7 +15,10 @@
                 <x-published-event-card :event="$event" :href="route('holder.events.show', $event)"
                     :available-count="$event->available_tickets" />
             @empty
-                <p class="card bg-cream p-6 text-muted sm:col-span-2 lg:col-span-3">No events are available right now.</p>
+                <div class="card flex min-h-64 flex-col items-center justify-center bg-cream px-6 py-12 text-center sm:col-span-2 lg:col-span-3">
+                    <h2 class="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">No events are available right now.</h2>
+                    <p class="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">Check back soon for new events.</p>
+                </div>
             @endforelse
         </div>
     </section>

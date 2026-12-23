@@ -59,7 +59,7 @@ if (claimForm) {
     window.addEventListener('pageshow', () => {
         claimButton.disabled = false;
         claimButton.removeAttribute('aria-busy');
-        claimButton.textContent = 'Claim Ticket';
+        claimButton.textContent = 'Buy Ticket';
     });
 }
 
@@ -68,6 +68,9 @@ if (menuToggle) {
 
     function setMenuOpen(open) {
         menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+        menuToggle.querySelector('[data-menu-icon-open]').classList.toggle('hidden', open);
+        menuToggle.querySelector('[data-menu-icon-close]').classList.toggle('hidden', !open);
         menu.classList.toggle('hidden', !open);
         menu.classList.toggle('flex', open);
     }
