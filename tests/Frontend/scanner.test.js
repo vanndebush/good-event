@@ -28,7 +28,8 @@ test('scanner uses server results, prevents duplicate submissions, and releases 
     const keys = ['document', 'window', 'navigator', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame'];
     const original = Object.fromEntries(keys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
     const names = ['camera', 'camera-status', 'start-camera', 'stop-camera', 'validate', 'scan-again', 'token',
-        'result', 'result-title', 'result-message', 'ticket-info', 'event-title', 'ticket-id', 'owner-name', 'scan-form'];
+        'result', 'result-title', 'result-message', 'result-help', 'result-icon', 'result-check', 'result-cross', 'scan-input', 'scan-layout',
+        'ticket-info', 'event-title', 'ticket-id', 'owner-name', 'scan-form'];
     const nodes = Object.fromEntries(names.map((name) => {
         const element = new EventTarget();
         Object.assign(element, {
@@ -39,6 +40,8 @@ test('scanner uses server results, prevents duplicate submissions, and releases 
         return [name, element];
     }));
     const window = new EventTarget();
+    window.location = { hash: '' };
+    nodes.result.closest = () => ({ classList: { add() {}, remove() {} } });
     const document = new EventTarget();
     document.createElement = () => ({ getContext: () => ({}) });
     document.querySelector = () => ({ content: 'test-csrf' });
@@ -101,8 +104,12 @@ test('scanner uses server results, prevents duplicate submissions, and releases 
             assert.equal(stopped, true);
             finish();
             await settle();
-            assert.equal(nodes['result-title'].textContent, outcome ? 'VALID' : 'ALREADY_USED');
+            assert.equal(nodes['result-title'].textContent, outcome ? 'Ticket valid' : 'Ticket rejected');
+            assert.equal(nodes['result-help'].hidden, outcome);
             assert.equal(nodes.result.className.includes('bg-success-surface'), outcome);
+            assert.equal(nodes['result-check'].hidden, !outcome);
+            assert.equal(nodes['result-cross'].hidden, outcome);
+            assert.equal(nodes['scan-input'].hidden, true);
             nodes['scan-again'].dispatchEvent(new Event('click'));
             nodes.token.value = 'demo-token';
         }

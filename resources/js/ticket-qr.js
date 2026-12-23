@@ -7,6 +7,8 @@ export function initTicketQr(root) {
     const retry = root.querySelector('[data-qr-retry]');
     let expiresAt = 0;
     let interval;
+    let statusInterval;
+    let statusRequest;
     let request;
     let attemptedRenewal = false;
     let blocked = false;
@@ -33,6 +35,42 @@ export function initTicketQr(root) {
         if (remaining <= 2000 && !attemptedRenewal && !request && !blocked) {
             attemptedRenewal = true;
             loadQr();
+        }
+    }
+
+    async function checkTicketStatus() {
+        if (blocked || document.hidden || request || statusRequest) {
+            return;
+        }
+
+        const controller = new AbortController();
+        statusRequest = controller;
+        try {
+            const response = await fetch(root.dataset.tokenUrl, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+                signal: controller.signal,
+            });
+            if (controller !== statusRequest) {
+                return;
+            }
+            if (response.status === 409 && !response.redirected) {
+                const data = await response.json().catch(() => ({}));
+                if (data.code === 'TICKET_USED') {
+                    blocked = true;
+                    clearInterval(interval);
+                    clearInterval(statusInterval);
+                    hideQr();
+                    window.location.replace(root.dataset.ticketUrl);
+                }
+            }
+        } catch {
+            // A failed status check must not claim that admission succeeded.
+        } finally {
+            if (controller === statusRequest) {
+                statusRequest = null;
+            }
         }
     }
 
@@ -116,8 +154,11 @@ export function initTicketQr(root) {
 
     function stop() {
         clearInterval(interval);
+        clearInterval(statusInterval);
         request?.abort();
+        statusRequest?.abort();
         request = null;
+        statusRequest = null;
         hideQr();
         expiresAt = 0;
     }
@@ -129,6 +170,7 @@ export function initTicketQr(root) {
         }
         attemptedRenewal = true;
         interval = setInterval(updateCountdown, 250);
+        statusInterval = setInterval(checkTicketStatus, 2000);
         loadQr();
     }
 

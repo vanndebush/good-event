@@ -12,7 +12,14 @@ export function initScanner(root) {
     const result = find('[data-result]');
     const title = find('[data-result-title]');
     const message = find('[data-result-message]');
+    const help = find('[data-result-help]');
     const info = find('[data-ticket-info]');
+    const scanInput = find('[data-scan-input]');
+    const resultIcon = find('[data-result-icon]');
+    const resultCheck = find('[data-result-check]');
+    const resultCross = find('[data-result-cross]');
+    const layout = find('[data-scan-layout]');
+    const resultPanel = result.closest('section');
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d', { willReadFrequently: true });
     let phase = 'idle';
@@ -33,8 +40,18 @@ export function initScanner(root) {
     }
 
     function showResult(heading, detail, valid = false) {
+        scanInput.hidden = true;
+        layout.className = 'mx-auto mt-6 max-w-xl';
+        resultPanel.classList.remove('lg:sticky', 'lg:top-25');
+        resultIcon.hidden = false;
+        resultIcon.className = `mb-4 flex h-16 w-16 items-center justify-center rounded-full text-white ${valid ? 'bg-success' : 'bg-danger'}`;
+        resultCheck.hidden = !valid;
+        resultCross.hidden = valid;
+        window.location.hash = 'scan-result';
         title.textContent = heading;
         message.textContent = detail;
+        help.hidden = valid;
+        help.textContent = valid ? '' : 'Check the ticket and ask the holder to show a fresh QR, then scan again.';
         result.className = valid
             ? 'rounded-lg border border-success bg-success-surface p-4 text-success'
             : 'rounded-lg border border-danger bg-danger-surface p-4 text-danger';
@@ -79,7 +96,10 @@ export function initScanner(root) {
                     : data.message;
                 showResult('Validation unavailable', explanation || 'Return to login or try scanning again.');
             } else {
-                showResult(data.code || 'Validation result', data.message || 'Validation completed.', data.valid === true);
+                const fallback = data.valid
+                    ? 'Admission granted.'
+                    : 'The ticket was not accepted. Check its status before trying again.';
+                showResult(data.valid ? 'Ticket valid' : 'Ticket rejected', data.message || fallback, data.valid === true);
                 if (data.ticket) {
                     find('[data-event-title]').textContent = data.ticket.event_title || '';
                     find('[data-ticket-id]').textContent = data.ticket.id || '';
@@ -178,6 +198,13 @@ export function initScanner(root) {
         cameraStatus.textContent = 'Camera stopped. You can enter a token manually.';
     });
     againButton.addEventListener('click', () => {
+        scanInput.hidden = false;
+        layout.className = 'mt-6 grid items-start gap-6 lg:grid-cols-2';
+        resultPanel.classList.add('lg:sticky', 'lg:top-25');
+        resultIcon.hidden = true;
+        resultCheck.hidden = true;
+        resultCross.hidden = true;
+        window.location.hash = 'scanner';
         phase = 'idle';
         againButton.hidden = true;
         validateButton.disabled = false;

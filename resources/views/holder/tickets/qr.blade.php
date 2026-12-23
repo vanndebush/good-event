@@ -17,14 +17,16 @@
             <p class="break-all text-sm text-muted">Ticket {{ $ticket->id }}</p>
             <img data-qr-image hidden alt="Your ticket entry QR" width="320" height="320" class="mx-auto h-auto max-w-full rounded-xl border border-line bg-white">
             <p data-qr-countdown class="text-center text-sm font-semibold tabular-nums"></p>
-            <div data-qr-rejected hidden class="rounded-2xl border border-danger/20 bg-danger-surface p-6 text-center">
-                <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-danger text-white">
-                    <svg aria-hidden="true" class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <div data-qr-rejected hidden class="flex items-center gap-4 rounded-xl border border-danger/20 bg-danger-surface p-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-danger text-white sm:h-14 sm:w-14">
+                    <svg aria-hidden="true" class="h-7 w-7 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
                         <path d="m6 6 12 12M18 6 6 18" />
                     </svg>
                 </div>
-                <h2 class="mt-4 text-xl font-extrabold text-danger">Entry QR unavailable</h2>
-                <p class="mt-2 text-sm text-muted">Check the message below for details.</p>
+                <div class="min-w-0">
+                    <h2 class="text-lg font-extrabold text-danger sm:text-xl">Entry QR unavailable</h2>
+                    <p class="mt-1 text-sm leading-snug text-muted">Check the message below for details.</p>
+                </div>
             </div>
             <p data-qr-status role="status" class="text-sm text-muted">Loading your QR…</p>
             <button data-qr-retry type="button" hidden class="btn btn-secondary">Try again</button>
