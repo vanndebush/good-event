@@ -1,0 +1,65 @@
+[
+    {
+        "slug": "demo-acoustic-evening",
+        "title": "Demo Acoustic Evening",
+        "category": "Music",
+        "date": "2027-01-15T19:00:00+07:00",
+        "dateDisplay": "Fri, Jan 15, 2027 · 19:00",
+        "location": "Main Hall, Demo City",
+        "image": "a7x.jpg"
+    },
+    {
+        "slug": "demo-business-founders-meetup",
+        "title": "Demo Business Founders Meetup",
+        "category": "Business",
+        "date": "2027-01-20T18:30:00+07:00",
+        "dateDisplay": "Wed, Jan 20, 2027 · 18:30",
+        "location": "Studio B, Demo City",
+        "image": "bruno-mars.jpg"
+    },
+    {
+        "slug": "demo-weekend-print-fair",
+        "title": "Demo Weekend Print Fair",
+        "category": "Arts and Culture",
+        "date": "2027-01-23T10:00:00+07:00",
+        "dateDisplay": "Sat, Jan 23, 2027 · 10:00",
+        "location": "Civic Gallery, Demo City",
+        "image": "kanye.jpg"
+    },
+    {
+        "slug": "demo-street-food-market",
+        "title": "Demo Street Food Market",
+        "category": "Food and Drink",
+        "date": "2027-01-24T12:00:00+07:00",
+        "dateDisplay": "Sun, Jan 24, 2027 · 12:00",
+        "location": "Riverfront Plaza, Demo City",
+        "image": "lokal.jpg"
+    },
+    {
+        "slug": "demo-morning-5k-run",
+        "title": "Demo Morning 5K Run",
+        "category": "Sports",
+        "date": "2027-02-06T07:00:00+07:00",
+        "dateDisplay": "Sat, Feb 6, 2027 · 07:00",
+        "location": "Central Park, Demo City",
+        "image": "mcr.webp"
+    },
+    {
+        "slug": "demo-neighborhood-book-swap",
+        "title": "Demo Neighborhood Book Swap",
+        "category": "Community",
+        "date": "2027-02-07T14:00:00+07:00",
+        "dateDisplay": "Sun, Feb 7, 2027 · 14:00",
+        "location": "Community Center, Demo City",
+        "image": "the-weeken.jpg"
+    },
+    {
+        "slug": "demo-extra-published-event",
+        "title": "Demo Extra Published Event",
+        "category": "Music",
+        "date": "2027-02-14T20:00:00+07:00",
+        "dateDisplay": "Sun, Feb 14, 2027 · 20:00",
+        "location": "North Stage, Demo City",
+        "image": null
+    }
+]

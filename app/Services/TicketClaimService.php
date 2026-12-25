@@ -8,38 +8,42 @@ use App\Models\Event;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class TicketClaimService
 {
     public function __construct(private TicketSignatureService $ticketSignatureService) {}
 
-    public function claim(User $holder, Event $event): bool
+    public function claim(User $holder, Event $event, int $quantity = 1): bool
     {
-        return DB::transaction(function () use ($holder, $event): bool {
+        return DB::transaction(function () use ($holder, $event, $quantity): bool {
             $lockedHolder = User::query()->whereKey($holder->id)->lockForUpdate()->firstOrFail();
             $lockedEvent = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
 
+            $ownedCount = Ticket::query()
+                ->where('event_id', $lockedEvent->id)
+                ->where('owner_id', $lockedHolder->id)
+                ->count();
+
             if ($lockedEvent->status !== EventStatus::Published
-                || Ticket::query()
-                    ->where('event_id', $lockedEvent->id)
-                    ->where('owner_id', $lockedHolder->id)
-                    ->count() >= config('ticketing.max_tickets_per_event')) {
+                || $quantity < 1
+                || $ownedCount + $quantity > (int) config('ticketing.max_tickets_per_event')) {
                 return false;
             }
 
-            $availableTicketIds = Ticket::query()
+            $availableTickets = Ticket::query()
                 ->where('event_id', $lockedEvent->id)
                 ->where('status', TicketStatus::Available->value)
                 ->orderBy('id')
-                ->pluck('id');
+                ->limit($quantity)
+                ->lockForUpdate()
+                ->get();
 
-            foreach ($availableTicketIds as $ticketId) {
-                $ticket = Ticket::query()->find($ticketId);
+            if ($availableTickets->count() !== $quantity) {
+                return false;
+            }
 
-                if ($ticket === null) {
-                    continue;
-                }
-
+            foreach ($availableTickets as $ticket) {
                 $newVersion = (int) $ticket->ownership_version + 1;
                 $updated = Ticket::query()
                     ->whereKey($ticket->id)
@@ -60,12 +64,12 @@ class TicketClaimService
                         'updated_at' => now(),
                     ]);
 
-                if ($updated === 1) {
-                    return true;
+                if ($updated !== 1) {
+                    throw new RuntimeException('Ticket availability changed during purchase.');
                 }
             }
 
-            return false;
+            return true;
         });
     }
 }

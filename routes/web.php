@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Holder\TicketController;
 use App\Http\Controllers\Holder\TicketTransferController;
 use App\Http\Controllers\Organizer\EventController;
+use App\Http\Controllers\PublicEventController;
 use App\Http\Controllers\Staff\ScanController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,8 @@ Route::get('/', function () {
 
     return view('home', compact('events'));
 })->name('home');
+Route::get('/events', [PublicEventController::class, 'index'])->name('events.index');
+Route::get('/events/{slug}', [PublicEventController::class, 'show'])->name('events.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/register', [RegisterController::class, 'create'])->name('register');

@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Ticket;
 use App\Services\TicketClaimService;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -45,14 +46,19 @@ class EventController extends Controller
         return view('holder.events.show', compact('event', 'availableCount', 'ownedCount'));
     }
 
-    public function claim(Event $event, TicketClaimService $ticketClaimService): RedirectResponse
+    public function claim(Request $request, Event $event, TicketClaimService $ticketClaimService): RedirectResponse
     {
-        if (! $ticketClaimService->claim(auth()->user(), $event)) {
-            return back()->with('error', 'No tickets remaining or ticket limit reached.');
+        $validated = $request->validate([
+            'quantity' => ['sometimes', 'required', 'integer', 'min:1', 'max:'.config('ticketing.max_tickets_per_event')],
+        ]);
+        $quantity = (int) ($validated['quantity'] ?? 1);
+
+        if (! $ticketClaimService->claim(auth()->user(), $event, $quantity)) {
+            return back()->with('error', 'Not enough tickets remain, or this quantity exceeds your 5-ticket limit.');
         }
 
         return redirect()
             ->route('holder.tickets.index')
-            ->with('success', 'Ticket claimed successfully.');
+            ->with('success', $quantity === 1 ? 'Ticket purchased successfully.' : "$quantity tickets purchased successfully.");
     }
 }

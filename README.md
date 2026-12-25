@@ -1,58 +1,117 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GoodEvent
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi tiket acara berbasis website dengan tiket bertanda tangan kriptografi, QR yang berganti setiap 30 detik, dan pemindahan hak tiket secara resmi. Proyek UAS Kriptografi, Jalur 2: Implementasi Kriptografi pada Aplikasi.
 
-## About Laravel
+**Tim "Bentar, Belum Kepikiran"**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Nama | NIM | Peran |
+|---|---|---|
+| Bevann Stivens | A11.2025.16562 | Project manager, dokumen kebutuhan, dan laporan |
+| Kynan Hakim Radyalih | A11.2025.16254 | Backend dan kriptografi |
+| Yanuar Rizqi Kuncorojati | A11.2025.16402 | Frontend, pemindai QR, dan tes antarmuka |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Penyelenggara** (`organizer`): membuat event, menerbitkan tiket, dan melihat rekap tiket.
+- **Pembeli** (`holder`): mendaftar, mengklaim tiket, menampilkan QR, serta memindahkan tiket ke pembeli lain.
+- **Petugas** (`staff`): memindai QR lewat kamera atau memasukkan token secara manual.
 
-## Learning Laravel
+## Kebutuhan perangkat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Kebutuhan | Versi |
+|---|---|
+| PHP | 8.4.1 atau lebih baru (disyaratkan oleh `composer.lock`) |
+| Ekstensi PHP | `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip` |
+| Composer | 2.x |
+| Node.js | 20.19 ke atas pada seri 20, atau 22.12 ke atas |
+| Git | versi apa pun yang masih didukung |
+| Browser | Chrome, Edge, atau Firefox terbaru. Kamera diperlukan untuk pemindaian |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Basis data memakai SQLite, sehingga tidak perlu memasang server basis data.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Langkah menjalankan
 
-## Agentic Development
+1. Ambil kode dan pasang dependensi.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+   ```bash
+   git clone https://github.com/vanndebush/good-event.git
+   cd good-event
+   composer install
+   npm ci
+   ```
+
+2. Buat berkas konfigurasi dan basis data.
+
+   ```bash
+   php -r "copy('.env.example', '.env');"
+   php artisan key:generate
+   php -r "touch('database/database.sqlite');"
+   ```
+
+3. Buat kunci HMAC sendiri.
+
+   ```bash
+   php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
+   ```
+
+   Buka `.env`, isi `TICKET_HMAC_KEY` dengan hasil perintah di atas, lalu isi `DEMO_PASSWORD` dengan kata sandi bebas untuk akun demo.
+
+4. Siapkan tabel dan data uji. **Perintah ini menghapus seluruh isi basis data lokal.**
+
+   ```bash
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   ```
+
+5. Bangun aset dan jalankan aplikasi.
+
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+
+6. Buka <http://localhost:8000>. Kamera hanya aktif di `localhost` atau HTTPS.
+
+## Akun demo
+
+Semua akun memakai kata sandi yang Anda isi pada `DEMO_PASSWORD`.
+
+| Peran | Email |
+|---|---|
+| Penyelenggara | `org@goodevent.demo` |
+| Pembeli A | `holder1@goodevent.demo` |
+| Pembeli B | `holder2@goodevent.demo` |
+| Petugas | `staff@goodevent.demo` |
+
+## Kriptografi
+
+| Data | Teknik | Lokasi kode |
+|---|---|---|
+| Tanda tangan tiket | SHA-256, lalu HMAC-SHA256 | `app/Services/TicketSignatureService.php` |
+| Token QR 30 detik | HMAC-SHA256 dan nonce 16 byte dari CSPRNG | `app/Services/QrTokenService.php` |
+| Validasi saat scan | Hitung ulang HMAC, bandingkan dengan `hash_equals()` | `app/Services/TicketScanService.php` |
+| Kode transfer 6 digit | CSPRNG, disimpan sebagai HMAC-SHA256 | `app/Services/TicketTransferService.php` |
+
+Kunci hanya dibaca server dari `.env`, yang tidak ikut masuk Git. Jika kunci diganti, semua tanda tangan lama menjadi tidak valid, sehingga data uji perlu dibuat ulang dengan `php artisan migrate:fresh --seed`.
+
+Rincian format data ada di [REQUIREMENTS.md](REQUIREMENTS.md#8-spesifikasi-kriptografi).
+
+## Pengujian
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan test
+node --test tests/Frontend/create-event.test.js tests/Frontend/scanner.test.js tests/Frontend/ticket-qr.test.js tests/Frontend/transfer.test.js
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Pustaka pihak lain
 
-## Contributing
+| Pustaka | Kegunaan | Lisensi |
+|---|---|---|
+| [Laravel 13](https://laravel.com) | Kerangka kerja backend | MIT |
+| [Tailwind CSS 4](https://tailwindcss.com) | Gaya tampilan | MIT |
+| [Vite 8](https://vite.dev) | Pembangun aset frontend | MIT |
+| [qrcode](https://github.com/soldair/node-qrcode) | Membuat gambar QR | MIT |
+| [jsQR](https://github.com/cozmo/jsQR) | Membaca QR dari kamera | Apache-2.0 |
+| [Pest 5](https://pestphp.com) | Pengujian PHP | MIT |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Daftar lengkap ada di `composer.json` dan `package.json`.
