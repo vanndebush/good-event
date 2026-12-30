@@ -1,14 +1,14 @@
 # GoodEvent: Requirement Aplikasi
 
-Versi 1.1 · 22 Desember 2026 · Acuan bersama tim "Bentar, Belum Kepikiran"
+Versi 1.2 · 31 Desember 2026 · Acuan bersama tim "Bentar, Belum Kepikiran"
 
 Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **ikuti dokumen ini**. Perubahan pada nama tabel, kolom, route, atau format JSON harus disepakati bertiga, lalu dokumen ini diperbarui.
 
 | Anggota | Peran | Branch | Tanggung jawab |
 |---|---|---|---|
-| Bevann | Project Manager | `chore/...` | Fondasi, review, deployment, pengujian, laporan |
-| Kynan | Backend | `dev-be` | Migration, model, controller, service, kriptografi |
-| Yanuar | Frontend | `dev-fe` | Blade, Tailwind, JavaScript, QR, kamera |
+| Bevann | Project Manager | `docs` | Fondasi, review, deployment, pengujian, laporan |
+| Kynan | Backend | `backend` | Migration, model, controller, service, kriptografi |
+| Yanuar | Frontend | `frontend` | Blade, Tailwind, JavaScript, QR, kamera |
 
 ## Daftar isi
 
@@ -23,7 +23,7 @@ Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **
 9. [Aturan keamanan](#9-aturan-keamanan)
 10. [Aturan kerja Git](#10-aturan-kerja-git)
 11. [Perubahan dari proposal W-2](#11-perubahan-dari-proposal-w-2)
-12. [Jadwal padat](#12-jadwal-padat)
+12. [Jadwal Tugas 6](#12-jadwal-tugas-6)
 
 ---
 
@@ -31,7 +31,7 @@ Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **
 
 **Dibuat:** register, login, pembuatan event, penerbitan tiket, klaim tiket, QR berotasi 30 detik, scan tiket, transfer tiket.
 
-**Tidak dibuat:** pembayaran, checkout, harga, kategori tiket, reset password, verifikasi email, notifikasi real-time, serta edit dan hapus event. Jangan mengonversi halaman prototype `checkout`, `order-summary`, dan `payment-status`.
+**Tidak dibuat:** pembayaran, checkout, harga, kategori tiket, reset password, verifikasi email, notifikasi real-time, edit dan hapus event, serta katalog publik terpisah (event tampil di beranda). Jangan mengonversi halaman prototype `checkout`, `order-summary`, dan `payment-status`.
 
 | Peran | Nilai `role` | Bisa melakukan |
 |---|---|---|
@@ -43,9 +43,10 @@ Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **
 
 | Bagian | Pilihan |
 |---|---|
-| Framework | Laravel 13, PHP 8.3 atau lebih baru, tanpa starter kit |
+| Framework | Laravel 13, PHP 8.4.1 atau lebih baru, tanpa starter kit |
 | Tampilan | Blade, Tailwind CSS, Vanilla JavaScript (ES modules lewat Vite) |
 | Database lokal | SQLite |
+| Database hosting | MySQL dengan InnoDB |
 | Pembuat QR | paket npm `qrcode` |
 | Pembaca QR | paket npm `jsqr` dengan `getUserMedia` |
 
@@ -53,7 +54,7 @@ Jangan menambah library tanpa memberi tahu tim. Setiap library pihak lain harus 
 
 ## 3. Aturan penamaan
 
-**Kode memakai bahasa Inggris. Teks antarmuka juga bahasa Inggris**, mengikuti prototype. Komentar dan pesan commit boleh bahasa Indonesia.
+**Kode memakai bahasa Inggris. Teks antarmuka juga bahasa Inggris**, mengikuti prototype. Pesan commit memakai bahasa Inggris. Komentar boleh bahasa Indonesia.
 
 | Hal | Format | Contoh |
 |---|---|---|
@@ -62,7 +63,7 @@ Jangan menambah library tanpa memberi tahu tim. Setiap library pihak lain harus 
 | Foreign key | nama relasi + `_id` | `owner_id`, `event_id` |
 | Kolom waktu | berakhiran `_at` | `expires_at`, `used_at` |
 | Model | PascalCase, tunggal | `TicketTransfer` |
-| Controller | PascalCase + `Controller` | `TicketQrController` |
+| Controller | PascalCase + `Controller` | `TicketTransferController` |
 | Service | PascalCase + `Service` | `QrTokenService` |
 | Form Request | kata kerja + objek + `Request` | `StoreEventRequest` |
 | Method dan variabel PHP | camelCase | `$ownedTickets`, `issueTickets()` |
@@ -70,7 +71,7 @@ Jangan menambah library tanpa memberi tahu tim. Setiap library pihak lain harus 
 | Key JSON dan `name` input | snake_case | `expires_in`, `starts_date` |
 | URL | kebab-case, jamak | `/holder/transfers` |
 | Nama route | dipisah titik | `holder.tickets.show` |
-| File Blade | kebab-case | `create-event.blade.php` |
+| File Blade | kebab-case | `ticket-status.blade.php` |
 | Enum case PHP | PascalCase | `TicketStatus::TransferPending` |
 | Nilai enum di database | snake_case, huruf kecil | `transfer_pending` |
 | ID elemen HTML | kebab-case | `qr-canvas` |
@@ -142,7 +143,7 @@ Semua waktu disimpan dalam **UTC** dan ditampilkan dalam **Asia/Jakarta (WIB)**.
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | ULID, PK | huruf kecil, 26 karakter |
-| `ticket_id` | FK ke `tickets` | wajib, diberi index |
+| `ticket_id` | char(26), FK ke `tickets` | wajib, diberi index |
 | `sender_id` | FK ke `users` | wajib |
 | `recipient_id` | FK ke `users` | wajib, diberi index |
 | `code_hash` | string(64) | lihat [8.3](#83-kode-transfer) |
@@ -214,6 +215,7 @@ Buat `config/ticketing.php`. Kode aplikasi membaca `config('ticketing....')` dan
 ```php
 return [
     'hmac_key' => env('TICKET_HMAC_KEY'),
+    'demo_password' => env('DEMO_PASSWORD'),
     'qr_ttl_seconds' => 30,
     'transfer_ttl_minutes' => 5,
     'transfer_max_attempts' => 3,
@@ -225,13 +227,13 @@ Aplikasi harus menampilkan error jika `TICKET_HMAC_KEY` kosong. Mengganti kunci 
 
 ## 6. Kontrak route
 
-Bagian ini adalah kesepakatan antara `dev-be` dan `dev-fe`. Backend mengirim variabel dengan nama persis seperti di tabel, dan frontend memakai nama yang sama.
+Bagian ini adalah kesepakatan antara backend dan frontend. Backend mengirim variabel dengan nama persis seperti di tabel, dan frontend memakai nama yang sama.
 
 ### 6.1 Halaman
 
 | Method dan URL | Nama route | View | Variabel |
 |---|---|---|---|
-| GET `/` | `home` | `home` | `$events` |
+| GET `/` | `home` | `home` | `$events`, `$pendingIncomingTransfersCount` |
 | GET `/register` | `register` | `auth.register` | |
 | GET `/login` | `login` | `auth.login` | |
 | GET `/organizer/events` | `organizer.events.index` | `organizer.events.index` | `$events` |
@@ -262,7 +264,7 @@ Bagian ini adalah kesepakatan antara `dev-be` dan `dev-fe`. Backend mengirim var
 | POST `/login` | `login.store` | `email`, `password` |
 | POST `/logout` | `logout` | |
 | POST `/organizer/events` | `organizer.events.store` | `title`, `description`, `venue`, `starts_date`, `starts_time`, `capacity`, `banner` |
-| POST `/holder/events/{event}/claim` | `holder.events.claim` | |
+| POST `/holder/events/{event}/claim` | `holder.events.claim` | `quantity` (1 sampai 5) |
 | POST `/holder/transfers/{transfer}/accept` | `holder.transfers.accept` | `transfer_code` |
 | POST `/holder/transfers/{transfer}/cancel` | `holder.transfers.cancel` | |
 
@@ -323,22 +325,22 @@ Nilai `code`: `TICKET_USED`, `TRANSFER_PENDING`, `DATA_TAMPERED`. Tiket milik or
 
 ## 7. Urutan pengerjaan dan fitur
 
-Kerjakan sesuai [jadwal padat](#12-jadwal-padat). BE dan FE boleh berada di tahap berbeda selama mengikuti kontrak di bagian 6, dan setiap tahap yang selesai langsung digabung ke `main`. **Tahap 0 sampai 4 memenuhi alur utama Tugas 5.**
+Kerjakan sesuai [jadwal](#12-jadwal-tugas-6). BE dan FE boleh berada di tahap berbeda selama mengikuti kontrak di bagian 6, dan setiap tahap yang selesai langsung digabung ke `main`. **Tahap 0 sampai 4 memenuhi alur utama Tugas 5.**
 
 ### Tahap 0: Fondasi dan database
 
-- [ ] **PM:** proyek Laravel, `.env.example`, `config/ticketing.php`, `README.md`
-- [ ] **BE:** migration, enum, model, dan relasi sesuai bagian 4
-- [ ] **BE:** seeder akun dan event
-- [ ] **FE:** layout `layouts/app.blade.php` dan `layouts/guest.blade.php`, navbar per peran, footer
-- [ ] **FE:** pindahkan warna dari `css/tokens.css` prototype ke tema Tailwind di `resources/css/app.css`
+- [x] **PM:** proyek Laravel, `.env.example`, `config/ticketing.php`, `README.md`
+- [x] **BE:** migration, enum, model, dan relasi sesuai bagian 4
+- [x] **BE:** seeder akun dan event
+- [x] **FE:** layout `layouts/app.blade.php` dan `layouts/guest.blade.php`, navbar per peran, footer
+- [x] **FE:** pindahkan warna dari `css/tokens.css` prototype ke tema Tailwind di `resources/css/app.css`
 
 **Selesai jika** `php artisan migrate:fresh --seed` berjalan tanpa error di ketiga laptop.
 
 ### Tahap 1: Register dan login
 
-- [ ] **BE:** `RegisterController`, `LoginController`, middleware `role`
-- [ ] **FE:** `auth/register.blade.php`, `auth/login.blade.php`
+- [x] **BE:** `RegisterController`, `LoginController`, middleware `role`
+- [x] **FE:** `auth/register.blade.php`, `auth/login.blade.php`
 
 **Aturan register**
 
@@ -372,13 +374,15 @@ Kerjakan sesuai [jadwal padat](#12-jadwal-padat). BE dan FE boleh berada di taha
 
 ### Tahap 2: Penerbitan dan klaim tiket
 
-- [ ] **BE:** `TicketSignatureService`, `EventService::issueTickets()`, `TicketClaimService`
-- [ ] **BE:** seeder menerbitkan tiket untuk event contoh
-- [ ] **FE:** daftar event, detail event, My Tickets, detail tiket
+- [x] **BE:** `TicketSignatureService`, `EventService::issueTickets()`, `TicketClaimService`
+- [x] **BE:** seeder menerbitkan tiket untuk event contoh
+- [x] **FE:** daftar event, detail event, My Tickets, detail tiket
 
 **Aturan**
 
-- Satu klik mengklaim satu tiket
+- Satu klik mengklaim 1 sampai 5 tiket sekaligus
+- Klaim ditutup saat event dimulai, dan event yang sudah mulai tidak tampil di daftar
+- Tiket yang tanda tangannya tidak sah tidak boleh diklaim
 - Maksimal 5 tiket per holder per event, termasuk yang sudah `used`
 - Klaim memakai update bersyarat (lihat [9](#9-aturan-keamanan)) agar satu tiket tidak didapat dua orang
 - Tombol klaim dinonaktifkan saat request berjalan
@@ -387,13 +391,15 @@ Kerjakan sesuai [jadwal padat](#12-jadwal-padat). BE dan FE boleh berada di taha
 
 - [ ] Klaim mengurangi jumlah tiket tersedia
 - [ ] Klaim ke-6 ditolak
+- [ ] Klaim tiket dengan tanda tangan palsu ditolak
+- [ ] Klaim setelah event dimulai ditolak
 - [ ] Event yang habis menampilkan `No tickets remaining`
 - [ ] Holder B tidak bisa membuka tiket milik Holder A
 
 ### Tahap 3: QR berotasi 30 detik
 
-- [ ] **BE:** `QrTokenService::issue()` dan endpoint `qr-token`
-- [ ] **FE:** gambar QR asli dari `qr_token` dengan paket `qrcode`, plus hitung mundur
+- [x] **BE:** `QrTokenService::issue()` dan endpoint `qr-token`
+- [x] **FE:** gambar QR asli dari `qr_token` dengan paket `qrcode`, plus hitung mundur
 
 **Aturan frontend**
 
@@ -411,8 +417,8 @@ Kerjakan sesuai [jadwal padat](#12-jadwal-padat). BE dan FE boleh berada di taha
 
 ### Tahap 4: Scan tiket
 
-- [ ] **BE:** `TicketScanService` dan endpoint `staff.scan`
-- [ ] **FE:** kamera, pembaca QR `jsqr`, input token manual, tampilan hasil
+- [x] **BE:** `TicketScanService` dan endpoint `staff.scan`
+- [x] **FE:** kamera, pembaca QR `jsqr`, input token manual, tampilan hasil
 
 Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 
@@ -441,8 +447,8 @@ Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 
 ### Tahap 5: Pembuatan event
 
-- [ ] **BE:** `StoreEventRequest`, `Organizer\EventController`
-- [ ] **FE:** daftar event organizer, form, detail dengan rekap tiket
+- [x] **BE:** `StoreEventRequest`, `Organizer\EventController`
+- [x] **FE:** daftar event organizer, form, detail dengan rekap tiket
 
 **Aturan**
 
@@ -459,8 +465,8 @@ Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 
 ### Tahap 6: Transfer tiket
 
-- [ ] **BE:** `TicketTransferService` (`start`, `accept`, `cancel`, `expireIfNeeded`)
-- [ ] **FE:** form transfer, tampilan kode, daftar transfer masuk, form kode, jumlah transfer masuk di navbar
+- [x] **BE:** `TicketTransferService` (`start`, `accept`, `cancel`, `expireIfNeeded`)
+- [x] **FE:** form transfer, tampilan kode, daftar transfer masuk, form kode, jumlah transfer masuk di navbar
 
 **Aturan**
 
@@ -478,6 +484,7 @@ Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 - [ ] Kode benar memindahkan tiket, dan pengirim tidak bisa membukanya lagi
 - [ ] QR milik pengirim sebelum transfer ditolak `REVOKED`
 - [ ] Salah 3 kali atau lewat 5 menit mengembalikan tiket ke pengirim sebagai `active`
+- [ ] Tiket yang datanya diubah saat transfer menunggu tidak menyebabkan error 500, dan ditolak saat dipindai
 
 ### Tahap 7: Pengujian, deployment, dan laporan
 
@@ -504,6 +511,8 @@ signature   = HMAC-SHA256(fingerprint, TICKET_HMAC_KEY)
 ```
 
 Jika `owner_id` kosong, isi dengan `0`. Fingerprint tidak disimpan, tetapi bisa ditampilkan sebagai bukti di laporan.
+
+**Tanda tangan lama wajib diperiksa sebelum tiket ditandatangani ulang.** Tanpa pemeriksaan ini, tiket palsu bisa memperoleh tanda tangan resmi.
 
 SHA-256 saja tidak cukup, karena siapa pun yang bisa mengubah data juga bisa menghitung hash barunya. HMAC menutup celah itu karena membutuhkan kunci.
 
@@ -549,6 +558,9 @@ Tanda `\|` di tabel berarti karakter `|` biasa.
 - QR yang diteruskan langsung dalam waktu kurang dari 30 detik masih bisa dipakai, tetapi satu tiket tetap hanya bisa masuk sekali
 - Jika `TICKET_HMAC_KEY` bocor, tiket bisa dipalsukan
 - Kode transfer yang diberikan ke orang yang salah tidak bisa dicegah aplikasi, tetapi hanya akun penerima yang bisa memakainya
+- Orang yang bisa menulis ke database dan menyimpan salinan baris lama dapat mengembalikan tiket `used` menjadi `active` beserta tanda tangan lamanya
+- Judul, lokasi, dan jadwal event tidak termasuk dalam tanda tangan tiket
+- Setiap petugas bisa memindai tiket semua event
 
 ## 9. Aturan keamanan
 
@@ -581,7 +593,7 @@ if ($updated !== 1) {
 ## 10. Aturan kerja Git
 
 1. `main` selalu bisa dijalankan. Tidak ada push langsung ke `main`
-2. Kynan bekerja di `dev-be`, Yanuar di `dev-fe`
+2. Kynan bekerja di `backend`, Yanuar di `frontend`, Bevann di `docs`
 3. Setiap mulai bekerja: `git fetch origin`, lalu `git merge origin/main`
 4. Buat pull request ke `main` setiap satu tahap selesai, minimal sekali sehari, lalu minta review satu anggota lain
 5. Setiap anggota melakukan commit dari akun GitHub sendiri
@@ -594,7 +606,7 @@ if ($updated !== 1) {
 
 Beri tahu pemiliknya sebelum mengubah file di luar bagian Anda.
 
-**Format commit:** `tipe: ringkasan singkat`, dengan tipe `feat`, `fix`, `style`, `refactor`, `test`, `docs`, atau `chore`. Contoh: `feat: tambah validasi register`.
+**Format commit:** `tipe: ringkasan singkat`, dengan tipe `feat`, `fix`, `style`, `refactor`, `test`, `docs`, atau `chore`. Contoh: `feat: add registration validation`.
 
 ## 11. Perubahan dari proposal W-2
 
@@ -607,29 +619,22 @@ Cantumkan di laporan Tugas 5, karena tugas meminta perubahan rancangan didokumen
 | Integritas data dengan SHA-256 | SHA-256 lalu HMAC-SHA256 | Hash tanpa kunci bisa dihitung ulang oleh pengubah data |
 | QR lama langsung batal saat diperbarui | QR lama berlaku sampai batas 30 detiknya | Token tidak perlu disimpan, dan tiket tetap sekali pakai |
 | Hasil scan di halaman terpisah | Tampil di halaman scanner | Petugas lebih cepat memindai tiket berikutnya |
+| Klaim satu tiket per aksi | Klaim 1 sampai 5 tiket sekaligus | Mempercepat klaim, dengan batas lima tiket tetap berlaku |
 
-## 12. Jadwal padat
+**Perubahan di Tugas 6**
 
-Jadwal ini adalah target, bukan perkiraan pasti. Jika batas waktu dosen lebih cepat, potong dari bawah: Tahap 5 dulu, lalu Tahap 6. Tahap 0 sampai 4 tidak boleh dipotong.
+| Sebelumnya | Sekarang | Alasan |
+|---|---|---|
+| Klaim tidak memeriksa tanda tangan lama | Hanya tiket dengan tanda tangan sah yang bisa diklaim | Mencegah tiket palsu mendapat tanda tangan resmi |
+| Tiket rusak menghentikan halaman dengan error 500 | Kejadian dicatat di log dan transfer ditutup | Tiket lain milik pengguna tetap bisa dibuka |
+| Klaim tanpa batas waktu | Klaim ditutup saat event dimulai | Tiket event lampau tidak berguna |
+| Katalog `/events` dengan data contoh | Dihapus | Beranda sudah menampilkan event dari database |
+| Hanya mendukung SQLite | SQLite dan MySQL | Kebutuhan hosting |
 
-| Waktu | Bevann | Kynan (`dev-be`) | Yanuar (`dev-fe`) |
+## 12. Jadwal Tugas 6
+
+| Waktu | Bevann | Kynan (`backend`) | Yanuar (`frontend`) |
 |---|---|---|---|
-| **Selasa 22 Des, siang** | Buat proyek dan repo, `config/ticketing.php`, undang tim | Pasang alat, siapkan migration dan enum | Pasang alat, siapkan tema Tailwind dan layout |
-| **Selasa 22 Des, malam** | Uji Tahap 0 dan 1, siapkan hosting | Tahap 0 dan 1: model, seeder, register, login | Tahap 1: halaman register dan login |
-| **Rabu 23 Des, siang** | Deploy versi awal dengan HTTPS, mulai laporan | Tahap 2 dan 3: penerbitan, klaim, `qr-token` | Tahap 2 dan 3: halaman event dan tiket, QR asli |
-| **Rabu 23 Des, malam** | Uji alur utama dari HP dan laptop | Tahap 4: `staff.scan` | Tahap 4: kamera dan hasil scan |
-| **Kamis 24 Des, siang** | Kumpulkan tangkapan layar dan bukti kriptografi | Tahap 6: transfer | Tahap 6: halaman transfer |
-| **Kamis 24 Des, malam** | Deploy akhir, selesaikan laporan | Tahap 5: pembuatan event, perbaikan bug | Tahap 5: form event, perbaikan tampilan |
-
-**Titik periksa**
-
-- **Selasa malam:** register dan login berjalan di `main`
-- **Rabu malam:** klaim, QR, scan valid, dan scan ulang ditolak. Setelah titik ini, syarat alur utama Tugas 5 terpenuhi
-- **Kamis malam:** fitur dibekukan. Setelah itu hanya perbaikan bug
-
-**Aturan agar tidak saling menunggu**
-
-- Yanuar memakai data contoh di Blade dengan nama variabel dari bagian 6 sampai backend siap
-- Kynan menguji endpoint tanpa menunggu tampilan
-- Transfer didahulukan daripada pembuatan event, karena event contoh sudah tersedia dari seeder
-- Kendala yang belum selesai dalam 30 menit langsung dilaporkan ke grup
+| **Rabu 30 Des, malam** | Kumpulkan bukti sebelum perbaikan | Mulai perbaikan backend | Mulai perbaikan frontend |
+| **Kamis 31 Des** | Perbarui dokumen, gabungkan pull request, siapkan hosting | Selesaikan perbaikan, tes keamanan, dan dukungan MySQL | Selesaikan perbaikan navigasi, beranda, dan hasil scan |
+| **Jumat 1 Jan** | Uji ulang, uji kamera, dan kumpulkan laporan | Periksa laporan dan isi kontribusi | Periksa laporan dan isi kontribusi |

@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test": "node --test tests/Frontend/create-event.test.js tests/Frontend/scanner.test.js tests/Frontend/ticket-qr.test.js tests/Frontend/transfer.test.js"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
