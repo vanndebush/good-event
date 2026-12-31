@@ -23,6 +23,7 @@ class TicketController extends Controller
 
         foreach ($tickets as $ticket) {
             $transferService->expireForTicket($ticket);
+            $ticket->refresh();
         }
 
         return view('holder.tickets.index', compact('tickets'));

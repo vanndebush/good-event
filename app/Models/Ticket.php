@@ -37,6 +37,9 @@ class Ticket extends Model
     protected function casts(): array
     {
         return [
+            'event_id' => 'integer',
+            'owner_id' => 'integer',
+            'ownership_version' => 'integer',
             'status' => TicketStatus::class,
             'issued_at' => 'immutable_datetime',
             'claimed_at' => 'immutable_datetime',
