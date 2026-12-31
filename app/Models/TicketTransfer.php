@@ -35,6 +35,9 @@ class TicketTransfer extends Model
     protected function casts(): array
     {
         return [
+            'sender_id' => 'integer',
+            'recipient_id' => 'integer',
+            'failed_attempts' => 'integer',
             'status' => TransferStatus::class,
             'expires_at' => 'immutable_datetime',
             'resolved_at' => 'immutable_datetime',

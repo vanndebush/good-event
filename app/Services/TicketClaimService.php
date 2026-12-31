@@ -26,6 +26,7 @@ class TicketClaimService
                 ->count();
 
             if ($lockedEvent->status !== EventStatus::Published
+                || $lockedEvent->starts_at->isPast()
                 || $quantity < 1
                 || $ownedCount + $quantity > (int) config('ticketing.max_tickets_per_event')) {
                 return false;
@@ -35,9 +36,10 @@ class TicketClaimService
                 ->where('event_id', $lockedEvent->id)
                 ->where('status', TicketStatus::Available->value)
                 ->orderBy('id')
-                ->limit($quantity)
                 ->lockForUpdate()
-                ->get();
+                ->get()
+                ->filter(fn (Ticket $ticket): bool => $this->ticketSignatureService->isValid($ticket))
+                ->take($quantity);
 
             if ($availableTickets->count() !== $quantity) {
                 return false;

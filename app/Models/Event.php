@@ -23,6 +23,8 @@ class Event extends Model
     protected function casts(): array
     {
         return [
+            'organizer_id' => 'integer',
+            'capacity' => 'integer',
             'starts_at' => 'immutable_datetime',
             'status' => EventStatus::class,
         ];
