@@ -1,6 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
+    @php
+        $role = auth()->user()?->role?->value;
+        $eventLink = fn ($event) => in_array($role, [null, 'holder'], true)
+            ? route('holder.events.show', $event)
+            : null;
+    @endphp
+
     <section class="border-b border-line bg-cream py-12 sm:py-16">
         <div class="site-container text-center">
             <div class="mx-auto max-w-2xl">
@@ -25,7 +32,7 @@
 
         <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($events as $event)
-                <x-published-event-card :event="$event" />
+                <x-published-event-card :event="$event" :href="$eventLink($event)" />
             @empty
                 <p class="card bg-cream p-6 text-muted sm:col-span-2 lg:col-span-3">No events are available right now.</p>
             @endforelse

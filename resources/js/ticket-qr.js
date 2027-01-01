@@ -5,6 +5,9 @@ export function initTicketQr(root) {
     const countdown = root.querySelector('[data-qr-countdown]');
     const status = root.querySelector('[data-qr-status]');
     const retry = root.querySelector('[data-qr-retry]');
+    const tokenPanel = root.querySelector('[data-qr-token-panel]');
+    const tokenField = root.querySelector('[data-qr-token]');
+    const copyButton = root.querySelector('[data-qr-copy]');
     let expiresAt = 0;
     let interval;
     let statusInterval;
@@ -16,6 +19,8 @@ export function initTicketQr(root) {
     function hideQr() {
         image.hidden = true;
         image.removeAttribute('src');
+        if (tokenPanel) tokenPanel.hidden = true;
+        if (tokenField) tokenField.value = '';
         countdown.textContent = '';
     }
 
@@ -134,6 +139,8 @@ export function initTicketQr(root) {
             attemptedRenewal = false;
             image.src = source;
             image.hidden = false;
+            if (tokenField) tokenField.value = data.qr_token;
+            if (tokenPanel) tokenPanel.hidden = false;
             status.textContent = 'Show this QR to staff at the entrance.';
         } catch {
             if (controller !== request) {
@@ -175,6 +182,16 @@ export function initTicketQr(root) {
     }
 
     retry.addEventListener('click', loadQr);
+    copyButton?.addEventListener('click', async () => {
+        if (!tokenField?.value || expiresAt <= performance.now()) return;
+        try {
+            await navigator.clipboard.writeText(tokenField.value);
+            copyButton.textContent = 'Copied';
+        } catch {
+            tokenField.select();
+            copyButton.textContent = 'Select and copy the token';
+        }
+    });
     window.addEventListener('pagehide', stop);
     window.addEventListener('pageshow', start);
     document.addEventListener('visibilitychange', () => {

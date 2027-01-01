@@ -66,7 +66,7 @@
                                 </svg>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Buy Tickets</button>
+                        <button type="submit" class="btn btn-primary">Claim Tickets</button>
                         <p class="w-full text-sm text-muted">You can hold up to 5 tickets for this event.</p>
                     </form>
                 @elseif ($availableCount > 0)

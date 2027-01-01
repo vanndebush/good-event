@@ -42,8 +42,8 @@
             <section hidden class="card flex min-h-0 flex-1 flex-col justify-center gap-3 p-4 text-center sm:p-6" aria-label="Validation result">
                 <div data-result class="flex w-full flex-col items-center rounded-xl border border-line bg-cream p-4 text-center" role="status">
                     <div data-result-icon hidden class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full text-white">
-                        <svg data-result-check hidden aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg>
-                        <svg data-result-cross hidden aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19" /></svg>
+                        <span data-result-check hidden><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6" /></svg></span>
+                        <span data-result-cross hidden><svg aria-hidden="true" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19" /></svg></span>
                     </div>
                     <h2 data-result-title class="text-xl font-extrabold">Waiting for scan</h2>
                     <p data-result-message class="mt-1 text-sm">The validation result will appear here.</p>

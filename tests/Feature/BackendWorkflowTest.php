@@ -53,6 +53,20 @@ it('registers new accounts as holders regardless of submitted role', function ()
     $this->assertAuthenticated();
 });
 
+it('lets organizers and staff scan but rejects holders', function (): void {
+    foreach ([UserRole::Organizer, UserRole::Staff] as $role) {
+        $user = User::factory()->create(['role' => $role]);
+
+        $this->actingAs($user)->get(route('staff.scanner'))->assertOk();
+        $this->actingAs($user)->postJson(route('staff.scan'), ['qr_token' => 'invalid'])->assertOk()
+            ->assertJsonPath('code', 'MALFORMED_QR');
+    }
+
+    $holder = User::factory()->create(['role' => UserRole::Holder]);
+    $this->actingAs($holder)->get(route('staff.scanner'))->assertForbidden();
+    $this->actingAs($holder)->postJson(route('staff.scan'), ['qr_token' => 'invalid'])->assertForbidden();
+});
+
 it('blocks holders from organizer routes', function (): void {
     $holder = User::factory()->create(['role' => UserRole::Holder]);
 

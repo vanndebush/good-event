@@ -59,7 +59,7 @@ if (claimForm) {
     window.addEventListener('pageshow', () => {
         claimButton.disabled = false;
         claimButton.removeAttribute('aria-busy');
-        claimButton.textContent = 'Buy Tickets';
+        claimButton.textContent = 'Claim Tickets';
     });
 }
 

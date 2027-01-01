@@ -3,7 +3,7 @@
     $role = $role instanceof \BackedEnum ? $role->value : $role;
 
     $links = match ($role) {
-        'organizer' => ['organizer.events.index' => 'My Events'],
+        'organizer' => ['organizer.events.index' => 'My Events', 'staff.scanner' => 'Scanner'],
         'holder' => [
             'holder.events.index' => 'Explore Events',
             'holder.tickets.index' => 'My Tickets',
@@ -43,9 +43,6 @@
             @endforeach
 
             @guest
-                @if (Route::has('events.index'))
-                    <a href="{{ route('home') }}#categories" class="nav-link">Categories</a>
-                @endif
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}" class="nav-link">Sign up</a>
                 @endif
