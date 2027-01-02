@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('ticket_transfers', function (Blueprint $table) {
             $table->char('id', 26)->primary();
-            $table->foreignId('ticket_id')->constrained()->cascadeOnDelete();
+            $table->char('ticket_id', 26);
+            $table->foreign('ticket_id')->references('id')->on('tickets')->cascadeOnDelete();
             $table->foreignId('sender_id')->constrained('users');
             $table->foreignId('recipient_id')->constrained('users');
             $table->string('code_hash', 64);

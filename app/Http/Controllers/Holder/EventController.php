@@ -8,8 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Ticket;
 use App\Services\TicketClaimService;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -18,6 +18,7 @@ class EventController extends Controller
     {
         $events = Event::query()
             ->where('status', EventStatus::Published->value)
+            ->where('starts_at', '>', now('UTC'))
             ->with('organizer')
             ->withCount([
                 'tickets as available_tickets' => fn ($query) => $query
@@ -59,6 +60,6 @@ class EventController extends Controller
 
         return redirect()
             ->route('holder.tickets.index')
-            ->with('success', $quantity === 1 ? 'Ticket purchased successfully.' : "$quantity tickets purchased successfully.");
+            ->with('success', $quantity === 1 ? 'Ticket claimed successfully.' : "$quantity tickets claimed successfully.");
     }
 }

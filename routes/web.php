@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     $events = Event::query()
         ->where('status', EventStatus::Published->value)
+        ->where('starts_at', '>', now('UTC'))
         ->with('organizer')
         ->orderBy('starts_at')
         ->get();

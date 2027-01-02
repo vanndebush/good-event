@@ -9,6 +9,7 @@ use App\Models\Ticket;
 use App\Models\TicketTransfer;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -58,7 +59,9 @@ class TicketTransferService
             }
 
             if (! $this->ticketSignatureService->isValid($lockedTicket)) {
-                throw new RuntimeException('Ticket data integrity check failed.');
+                throw ValidationException::withMessages([
+                    'recipient_email' => 'Ticket data integrity check failed.',
+                ]);
             }
 
             $transferId = Str::lower((string) Str::ulid());
@@ -216,7 +219,9 @@ class TicketTransferService
             }
 
             if (! $this->ticketSignatureService->isValid($lockedTicket)) {
-                throw new RuntimeException('Ticket data integrity check failed.');
+                Log::warning('Tampered ticket during transfer.', ['ticket_id' => $lockedTicket->id]);
+
+                return 'conflict';
             }
 
             $newVersion = (int) $lockedTicket->ownership_version + 1;
@@ -285,7 +290,9 @@ class TicketTransferService
         $ticket = Ticket::query()->whereKey($transfer->ticket_id)->lockForUpdate()->firstOrFail();
 
         if (! $this->ticketSignatureService->isValid($ticket)) {
-            throw new RuntimeException('Ticket data integrity check failed.');
+            Log::warning('Tampered ticket left unrestored.', ['ticket_id' => $ticket->id]);
+
+            return;
         }
 
         $updated = Ticket::query()
