@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { setImmediate } from 'node:timers/promises';
+import { setImmediate, setTimeout as wait } from 'node:timers/promises';
 import test from 'node:test';
 import { initTicketQr } from '../../resources/js/ticket-qr.js';
 
@@ -34,7 +34,7 @@ test('holder navigates after a confirmed scan on the next two-second status chec
         });
         initTicketQr({ dataset: { tokenUrl: '/qr-token', ticketUrl: '/tickets/42' }, querySelector: (selector) => nodes[selector.slice(9, -1)] });
         for (let attempt = 0; attempt < 100 && nodes.image.hidden; attempt++) {
-            await setImmediate();
+            await wait(5);
         }
         assert.equal(nodes.image.hidden, false);
         const statusTimer = timers.find((timer) => timer.milliseconds === 2000);
