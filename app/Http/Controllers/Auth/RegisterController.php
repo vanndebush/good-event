@@ -23,12 +23,14 @@ class RegisterController extends Controller
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
             'password' => $request->validated('password'),
-            'role' => UserRole::Holder,
+            'role' => UserRole::from($request->validated('role')),
         ]);
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('holder.tickets.index');
+        return redirect()->route(
+            $user->role === UserRole::Organizer ? 'organizer.events.index' : 'holder.tickets.index'
+        );
     }
 }

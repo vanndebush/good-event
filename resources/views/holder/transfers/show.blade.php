@@ -14,7 +14,8 @@
             <span aria-hidden="true">/</span>
             <span class="text-navy" aria-current="page">Transfer details</span>
         </nav>
-        <article class="card mx-auto mt-6 max-w-xl space-y-5 p-5 sm:p-8">
+        <article class="card mx-auto mt-6 max-w-xl space-y-5 p-5 sm:p-8"
+            @if ($state === 'pending') data-transfer-watch="{{ route('holder.transfers.status', $transfer) }}" @endif>
             <span class="badge">{{ str($state)->title() }}</span>
             <h1 class="page-title">{{ $transfer->ticket->event->title }}</h1>
             <dl class="grid gap-4 rounded-xl bg-cream p-5 text-sm sm:grid-cols-2">

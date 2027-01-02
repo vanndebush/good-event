@@ -27,6 +27,26 @@ if (transfer) {
     initTransfer(transfer);
 }
 
+const transferWatch = document.querySelector('[data-transfer-watch]');
+
+if (transferWatch) {
+    const timer = setInterval(async () => {
+        try {
+            const response = await fetch(transferWatch.dataset.transferWatch, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            if (response.ok && (await response.json()).status !== 'pending') {
+                clearInterval(timer);
+                window.location.reload();
+            }
+        } catch {
+            // Try again on the next interval.
+        }
+    }, 3000);
+}
+
 const scanner = document.querySelector('[data-scanner]');
 
 if (scanner) {

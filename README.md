@@ -12,7 +12,7 @@ Aplikasi tiket acara berbasis website dengan tiket bertanda tangan kriptografi, 
 
 ## Fitur
 
-- **Penyelenggara** (`organizer`): membuat event, menerbitkan tiket, dan melihat rekap tiket.
+- **Penyelenggara** (`organizer`): membuat event, menerbitkan tiket, melihat rekap tiket, dan memindai tiket event miliknya.
 - **Pembeli** (`holder`): mendaftar, mengklaim tiket, menampilkan QR, serta memindahkan tiket ke pembeli lain.
 - **Petugas** (`staff`): memindai QR lewat kamera atau memasukkan token secara manual.
 

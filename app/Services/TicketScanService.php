@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TicketStatus;
+use App\Enums\UserRole;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,10 @@ class TicketScanService
 
         if ($ticket === null) {
             return $this->result(false, 'NOT_FOUND', 'Ticket was not found.');
+        }
+
+        if ($staff->role === UserRole::Organizer && $ticket->event->organizer_id !== $staff->id) {
+            return $this->result(false, 'WRONG_EVENT', 'This ticket belongs to another organizer\'s event.');
         }
 
         if (! $this->ticketSignatureService->isValid($ticket)) {
