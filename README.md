@@ -100,8 +100,17 @@ Rincian format data ada di [REQUIREMENTS.md](REQUIREMENTS.md#8-spesifikasi-kript
 
 ```bash
 php artisan test
-node --test tests/Frontend/create-event.test.js tests/Frontend/scanner.test.js tests/Frontend/ticket-qr.test.js tests/Frontend/transfer.test.js
+npm test
 ```
+
+## Penanganan masalah
+
+| Pesan atau gejala | Penyebab dan solusi |
+|---|---|
+| `DEMO_PASSWORD is not configured` | Isi `DEMO_PASSWORD` di `.env`, lalu ulangi langkah 4 |
+| `TICKET_HMAC_KEY is not configured` | Isi `TICKET_HMAC_KEY` di `.env` sesuai langkah 3 |
+| Login ditolak walaupun kata sandi benar | Lima kali salah mengunci login selama 60 detik |
+| Semua tiket menjadi `DATA_TAMPERED` | Kunci HMAC berubah. Jalankan `php artisan migrate:fresh --seed` |
 
 ## Pustaka pihak lain
 
