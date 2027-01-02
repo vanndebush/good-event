@@ -9,6 +9,7 @@ use App\Services\QrTokenException;
 use App\Services\QrTokenService;
 use App\Services\TicketTransferService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class TicketController extends Controller
@@ -29,8 +30,20 @@ class TicketController extends Controller
         return view('holder.tickets.index', compact('tickets'));
     }
 
-    public function show(Ticket $ticket, TicketTransferService $transferService): View
+    public function show(Ticket $ticket, TicketTransferService $transferService): View|RedirectResponse
     {
+        if ($ticket->owner_id !== auth()->id()) {
+            $sentTransfer = $ticket->transfers()
+                ->where('sender_id', auth()->id())
+                ->where('status', 'accepted')
+                ->latest()
+                ->first();
+
+            if ($sentTransfer !== null) {
+                return redirect()->route('holder.transfers.show', $sentTransfer);
+            }
+        }
+
         $this->authorizeOwner($ticket);
         $transferService->expireForTicket($ticket);
         $ticket->refresh()->load('event');

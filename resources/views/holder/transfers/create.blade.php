@@ -31,7 +31,9 @@
             </form>
 
             <p data-transfer-message role="status" class="text-sm text-muted"></p>
-            <div data-transfer-pending hidden class="space-y-4">
+            <div data-transfer-pending hidden class="space-y-4"
+                data-status-template="{{ route('holder.transfers.status', '__transfer__') }}"
+                data-detail-template="{{ route('holder.transfers.show', '__transfer__') }}">
                 <p>Share this code with the recipient outside GoodEvent. It is shown only once.</p>
                 <p data-transfer-code class="rounded-lg bg-cream p-4 text-center font-mono text-3xl font-bold tracking-widest"></p>
                 <p data-transfer-countdown class="text-sm text-muted tabular-nums"></p>
@@ -41,7 +43,7 @@
                     <button type="submit" class="btn btn-secondary">Cancel Transfer</button>
                 </form>
             </div>
-            <a href="{{ route('holder.tickets.show', $ticket) }}" class="inline-block text-sm font-bold underline underline-offset-4">Check ticket status</a>
+            <a data-transfer-status-link href="{{ route('holder.tickets.show', $ticket) }}" class="inline-block text-sm font-bold underline underline-offset-4">Check ticket status</a>
             <noscript><p class="text-sm text-danger">Enable JavaScript to start a transfer and view its code.</p></noscript>
         </section>
     </div>

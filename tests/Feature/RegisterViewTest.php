@@ -25,7 +25,7 @@ test('the registration view submits the expected holder registration fields', fu
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
         ->assertSee('name="password_confirmation"', false)
-        ->assertDontSee('name="role"', false)
+        ->assertSee('name="role"', false)
         ->assertSee('href="'.route('login').'"', false);
 });
 

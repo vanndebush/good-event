@@ -99,7 +99,7 @@ export function initScanner(root) {
                     ? 'Admission granted.'
                     : 'The ticket was not accepted. Check its status before trying again.';
                 showResult(data.valid ? 'Ticket valid' : 'Ticket rejected', data.message || fallback, data.valid === true);
-                if (['ALREADY_USED', 'DATA_TAMPERED', 'INVALID_SIGNATURE'].includes(data.code)) {
+                if (['ALREADY_USED', 'DATA_TAMPERED', 'INVALID_SIGNATURE', 'WRONG_EVENT'].includes(data.code)) {
                     help.textContent = 'Do not admit this holder. Contact the organizer if there is a dispute.';
                 }
                 if (data.ticket) {

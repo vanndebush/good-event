@@ -36,13 +36,13 @@ function createBackendTestEvent(User $organizer, int $capacity = 1): Event
     ]);
 }
 
-it('registers new accounts as holders regardless of submitted role', function (): void {
+it('normalizes the email when registering a holder', function (): void {
     $this->post('/register', [
         'name' => 'New Holder',
         'email' => 'NEW.HOLDER@example.com',
         'password' => 'password123',
         'password_confirmation' => 'password123',
-        'role' => 'organizer',
+        'role' => 'holder',
     ])->assertRedirect(route('holder.tickets.index'));
 
     $this->assertDatabaseHas('users', [

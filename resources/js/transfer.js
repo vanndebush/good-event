@@ -12,6 +12,35 @@ export function initTransfer(root) {
     let submitted = false;
     let request;
     let interval;
+    let statusTimer;
+
+    const results = {
+        accepted: 'Transfer complete. The recipient now owns this ticket.',
+        cancelled: 'This transfer was cancelled. The ticket is still yours.',
+        expired: 'This transfer expired. The ticket is still yours.',
+    };
+
+    async function watchStatus(url) {
+        let status;
+        try {
+            const response = await fetch(url, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                cache: 'no-store',
+            });
+            status = response.ok ? (await response.json()).status : undefined;
+        } catch {
+            // Keep waiting: a failed check does not mean the transfer finished.
+        }
+        if (results[status]) {
+            clearInterval(interval);
+            code.textContent = '';
+            pending.hidden = true;
+            message.textContent = results[status];
+            return;
+        }
+        statusTimer = setTimeout(() => watchStatus(url), 3000);
+    }
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -80,6 +109,12 @@ export function initTransfer(root) {
             }
             updateCountdown();
             interval = setInterval(updateCountdown, 1000);
+
+            if (pending.dataset?.statusTemplate) {
+                const fill = (template) => template.replace('__transfer__', encodeURIComponent(data.transfer_id));
+                find('[data-transfer-status-link]').href = fill(pending.dataset.detailTemplate);
+                statusTimer = setTimeout(() => watchStatus(fill(pending.dataset.statusTemplate)), 3000);
+            }
         } catch {
             if (request !== controller) {
                 return;
@@ -99,6 +134,7 @@ export function initTransfer(root) {
         request?.abort();
         request = null;
         clearInterval(interval);
+        clearTimeout(statusTimer);
         code.textContent = '';
         code.hidden = true;
     });

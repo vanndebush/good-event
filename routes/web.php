@@ -52,11 +52,12 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/transfers', [TicketTransferController::class, 'index'])->name('transfers.index');
         Route::get('/transfers/{transfer}', [TicketTransferController::class, 'show'])->name('transfers.show');
+        Route::get('/transfers/{transfer}/status', [TicketTransferController::class, 'status'])->name('transfers.status');
         Route::post('/transfers/{transfer}/accept', [TicketTransferController::class, 'accept'])->name('transfers.accept');
         Route::post('/transfers/{transfer}/cancel', [TicketTransferController::class, 'cancel'])->name('transfers.cancel');
     });
 
-    Route::middleware('role:staff')->prefix('staff')->name('staff.')->group(function (): void {
+    Route::middleware('role:staff,organizer')->prefix('staff')->name('staff.')->group(function (): void {
         Route::get('/scanner', [ScanController::class, 'index'])->name('scanner');
         Route::post('/scan', [ScanController::class, 'scan'])->name('scan');
     });

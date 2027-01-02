@@ -1,6 +1,6 @@
 # GoodEvent: Requirement Aplikasi
 
-Versi 1.2 · 31 Desember 2026 · Acuan bersama tim "Bentar, Belum Kepikiran"
+Versi 1.3 · 2 Januari 2027 · Acuan bersama tim "Bentar, Belum Kepikiran"
 
 Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **ikuti dokumen ini**. Perubahan pada nama tabel, kolom, route, atau format JSON harus disepakati bertiga, lalu dokumen ini diperbarui.
 
@@ -35,7 +35,7 @@ Dokumen ini adalah acuan utama. Jika prototype atau spesifikasi lama berbeda, **
 
 | Peran | Nilai `role` | Bisa melakukan |
 |---|---|---|
-| Penyelenggara | `organizer` | Membuat event, menerbitkan tiket, melihat rekap |
+| Penyelenggara | `organizer` | Membuat event, menerbitkan tiket, melihat rekap, memindai tiket event miliknya |
 | Pembeli | `holder` | Klaim tiket, menampilkan QR, transfer tiket |
 | Petugas | `staff` | Memindai tiket |
 
@@ -260,7 +260,7 @@ Bagian ini adalah kesepakatan antara backend dan frontend. Backend mengirim vari
 
 | Method dan URL | Nama route | Input |
 |---|---|---|
-| POST `/register` | `register.store` | `name`, `email`, `password`, `password_confirmation` |
+| POST `/register` | `register.store` | `name`, `email`, `password`, `password_confirmation`, `role` (`holder` atau `organizer`) |
 | POST `/login` | `login.store` | `email`, `password` |
 | POST `/logout` | `logout` | |
 | POST `/organizer/events` | `organizer.events.store` | `title`, `description`, `venue`, `starts_date`, `starts_time`, `capacity`, `banner` |
@@ -305,6 +305,14 @@ Nilai `code`: `TICKET_USED`, `TRANSFER_PENDING`, `DATA_TAMPERED`. Tiket milik or
 
 `transfer_code` **hanya muncul sekali** di balasan ini, karena database hanya menyimpan hash-nya. Input yang salah dibalas 422 dengan format error bawaan Laravel.
 
+**GET `/holder/transfers/{transfer}/status`** (`holder.transfers.status`), hanya untuk pengirim dan penerima:
+
+```json
+{ "status": "pending" }
+```
+
+Nilai `status`: `pending`, `accepted`, `cancelled`, `expired`. Halaman transfer memeriksanya setiap 3 detik.
+
 **POST `/staff/scan`** (`staff.scan`), input `qr_token`. Selalu membalas 200 jika scan berhasil diproses, baik tiket diterima maupun ditolak:
 
 ```json
@@ -321,7 +329,7 @@ Nilai `code`: `TICKET_USED`, `TRANSFER_PENDING`, `DATA_TAMPERED`. Tiket milik or
 }
 ```
 
-`ticket` bernilai `null` untuk kode `MALFORMED_QR`, `INVALID_SIGNATURE`, dan `NOT_FOUND`. Frontend hanya menampilkan hijau jika `valid` bernilai `true`. Error jaringan **tidak boleh** ditampilkan sebagai valid.
+`ticket` bernilai `null` untuk kode `MALFORMED_QR`, `INVALID_SIGNATURE`, `NOT_FOUND`, dan `WRONG_EVENT`. Frontend hanya menampilkan hijau jika `valid` bernilai `true`. Error jaringan **tidak boleh** ditampilkan sebagai valid.
 
 ## 7. Urutan pengerjaan dan fitur
 
@@ -347,9 +355,10 @@ Kerjakan sesuai [jadwal](#12-jadwal-tugas-6). BE dan FE boleh berada di tahap be
 - `name` wajib, maksimal 100 karakter
 - `email` wajib, format email, unik, dan diubah ke huruf kecil
 - `password` wajib, minimal 8 karakter, dan sama dengan `password_confirmation`
-- Akun baru **selalu** `holder`. Input `role` dari browser diabaikan
-- Akun `organizer` dan `staff` hanya dibuat lewat seeder
-- Setelah berhasil, pengguna langsung login dan masuk ke `holder.tickets.index`
+- `role` wajib, hanya `holder` atau `organizer`. Nilai lain ditolak di server
+- Akun `staff` hanya dibuat lewat seeder
+- Password disimpan sebagai hash bcrypt di tabel `users`. `DEMO_PASSWORD` hanya dipakai seeder untuk membuat akun demo
+- Setelah berhasil, pengguna langsung login dan masuk ke halaman sesuai perannya
 
 **Aturan login**
 
@@ -365,9 +374,9 @@ Kerjakan sesuai [jadwal](#12-jadwal-tugas-6). BE dan FE boleh berada di tahap be
 
 **Selesai jika**
 
-- [ ] Register berhasil dan pengguna baru berperan `holder`
+- [ ] Register sebagai `holder` dan `organizer` berhasil dan masuk ke halaman yang benar
 - [ ] Email ganda dan password pendek ditolak dengan pesan di bawah input terkait
-- [ ] Menambahkan `role=organizer` ke request register tidak berpengaruh
+- [ ] Mengirim `role=staff` ke request register ditolak
 - [ ] Keempat akun demo masuk ke halaman yang benar
 - [ ] `holder` yang membuka `/organizer/events` mendapat 403
 - [ ] Pengguna yang belum login diarahkan ke `/login`
@@ -427,12 +436,13 @@ Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 | 1 | Format token benar | `MALFORMED_QR` |
 | 2 | Tag HMAC cocok | `INVALID_SIGNATURE` |
 | 3 | Tiket ada di database | `NOT_FOUND` |
-| 4 | `signature` tiket cocok dengan datanya | `DATA_TAMPERED` |
-| 5 | Status bukan `used` | `ALREADY_USED` |
-| 6 | Event, pemilik, dan `ownership_version` cocok | `REVOKED` |
-| 7 | Status bukan `transfer_pending` | `TRANSFER_PENDING` |
-| 8 | Belum melewati `expires_at` menurut jam server | `EXPIRED` |
-| 9 | Update `active` menjadi `used` berhasil | `ALREADY_USED` |
+| 4 | Jika pemindai `organizer`, event tiket adalah miliknya | `WRONG_EVENT` |
+| 5 | `signature` tiket cocok dengan datanya | `DATA_TAMPERED` |
+| 6 | Status bukan `used` | `ALREADY_USED` |
+| 7 | Event, pemilik, dan `ownership_version` cocok | `REVOKED` |
+| 8 | Status bukan `transfer_pending` | `TRANSFER_PENDING` |
+| 9 | Belum melewati `expires_at` menurut jam server | `EXPIRED` |
+| 10 | Update `active` menjadi `used` berhasil | `ALREADY_USED` |
 | | Semua lolos | `VALID` |
 
 **Aturan frontend:** hentikan pembacaan setelah satu QR terbaca agar tidak terkirim berkali-kali. Tampilkan hasil dan tombol **Scan Again**. Matikan kamera saat meninggalkan halaman.
@@ -482,6 +492,7 @@ Backend memeriksa berurutan dan berhenti di kegagalan pertama:
 **Selesai jika**
 
 - [ ] Kode benar memindahkan tiket, dan pengirim tidak bisa membukanya lagi
+- [ ] Halaman kode milik pengirim berubah otomatis setelah transfer diterima, batal, atau kedaluwarsa
 - [ ] QR milik pengirim sebelum transfer ditolak `REVOKED`
 - [ ] Salah 3 kali atau lewat 5 menit mengembalikan tiket ke pengirim sebagai `active`
 - [ ] Tiket yang datanya diubah saat transfer menunggu tidak menyebabkan error 500, dan ditolak saat dipindai
@@ -614,7 +625,7 @@ Cantumkan di laporan Tugas 5, karena tugas meminta perubahan rancangan didokumen
 
 | Rancangan W-2 | Sekarang | Alasan |
 |---|---|---|
-| Akun dummy tanpa registrasi | Ada register, khusus `holder` | Pembeli bisa membuat akun sendiri |
+| Akun dummy tanpa registrasi | Ada register untuk `holder` dan `organizer` | Pembeli dan penyelenggara bisa membuat akun sendiri |
 | Kode transfer di-hash SHA-256 | HMAC-SHA256 | Kode 6 digit hanya punya 1 juta kemungkinan, jadi SHA-256 biasa mudah ditebak |
 | Integritas data dengan SHA-256 | SHA-256 lalu HMAC-SHA256 | Hash tanpa kunci bisa dihitung ulang oleh pengubah data |
 | QR lama langsung batal saat diperbarui | QR lama berlaku sampai batas 30 detiknya | Token tidak perlu disimpan, dan tiket tetap sekali pakai |
@@ -630,6 +641,9 @@ Cantumkan di laporan Tugas 5, karena tugas meminta perubahan rancangan didokumen
 | Klaim tanpa batas waktu | Klaim ditutup saat event dimulai | Tiket event lampau tidak berguna |
 | Katalog `/events` dengan data contoh | Dihapus | Beranda sudah menampilkan event dari database |
 | Hanya mendukung SQLite | SQLite dan MySQL | Kebutuhan hosting |
+| Register khusus `holder` | Register sebagai `holder` atau `organizer` | Penyelenggara bisa mendaftar sendiri |
+| Hanya `staff` yang memindai | `organizer` bisa memindai tiket event miliknya | Penyelenggara baru belum punya akun petugas |
+| Halaman kode transfer tidak berubah | Status diperiksa setiap 3 detik | Pengirim langsung tahu hasilnya |
 
 ## 12. Jadwal Tugas 6
 

@@ -48,6 +48,16 @@ class TicketTransferController extends Controller
         return view('holder.transfers.show', compact('transfer', 'remainingAttempts'));
     }
 
+    public function status(TicketTransfer $transfer, TicketTransferService $transferService): JsonResponse
+    {
+        $this->authorizeParticipant($transfer);
+        $transferService->expireIfNeeded($transfer);
+
+        return response()
+            ->json(['status' => $transfer->refresh()->status->value])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
     public function store(
         StartTicketTransferRequest $request,
         Ticket $ticket,
