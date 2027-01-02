@@ -3,7 +3,7 @@
     $role = $role instanceof \BackedEnum ? $role->value : $role;
 
     $links = match ($role) {
-        'organizer' => ['organizer.events.index' => 'My Events', 'staff.scanner' => 'Scanner'],
+        'organizer' => ['organizer.events.index' => 'My Events'],
         'holder' => [
             'holder.events.index' => 'Explore Events',
             'holder.tickets.index' => 'My Tickets',

@@ -5,7 +5,7 @@
 @section('content')
     <header class="space-y-2 text-center">
         <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Create your account</h1>
-        <p class="text-sm leading-relaxed text-muted">Join as an event organizer or a ticket holder.</p>
+        <p class="text-sm leading-relaxed text-muted">Discover events and keep your tickets in one place.</p>
     </header>
 
     @if (session('error'))
@@ -16,20 +16,6 @@
 
     <form method="POST" action="{{ route('register.store') }}" class="mt-6 space-y-4">
         @csrf
-
-        <fieldset class="space-y-2">
-            <legend class="text-sm font-semibold">Sign up as</legend>
-            <div class="grid grid-cols-2 gap-3">
-                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-3 text-sm">
-                    <input type="radio" name="role" value="holder" @checked(old('role', 'holder') === 'holder') required>
-                    Holder
-                </label>
-                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line p-3 text-sm">
-                    <input type="radio" name="role" value="organizer" @checked(old('role') === 'organizer') required>
-                    Organizer
-                </label>
-            </div>
-        </fieldset>
 
         <x-form-field id="register-name" name="name" label="Full name" type="text" autocomplete="name"
             :value="old('name')" maxlength="100" required />

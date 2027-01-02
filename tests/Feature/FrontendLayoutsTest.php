@@ -30,7 +30,7 @@ test('the application navigation shows links for the signed-in role', function (
         ->assertSee('method="POST" action="'.route('logout').'"', false)
         ->assertDontSee('Log in');
 })->with([
-    'organizer' => ['organizer', ['My Events', 'Scanner']],
+    'organizer' => ['organizer', ['My Events']],
     'holder' => ['holder', ['Explore Events', 'My Tickets', 'Transfers']],
     'staff' => ['staff', ['Scanner']],
 ]);

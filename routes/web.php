@@ -56,7 +56,7 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/transfers/{transfer}/cancel', [TicketTransferController::class, 'cancel'])->name('transfers.cancel');
     });
 
-    Route::middleware('role:staff,organizer')->prefix('staff')->name('staff.')->group(function (): void {
+    Route::middleware('role:staff')->prefix('staff')->name('staff.')->group(function (): void {
         Route::get('/scanner', [ScanController::class, 'index'])->name('scanner');
         Route::post('/scan', [ScanController::class, 'scan'])->name('scan');
     });

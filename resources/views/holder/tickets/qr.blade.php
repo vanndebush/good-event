@@ -16,11 +16,6 @@
             <h1 id="qr-heading" class="page-title">Entry QR</h1>
             <p class="break-all text-sm text-muted">Ticket {{ $ticket->id }}</p>
             <img data-qr-image hidden alt="Your ticket entry QR" width="320" height="320" class="mx-auto h-auto max-w-full rounded-xl border border-line bg-white">
-            <div data-qr-token-panel hidden>
-                <label for="entry-qr-token" class="block text-sm font-semibold">QR token for manual entry</label>
-                <textarea id="entry-qr-token" data-qr-token readonly rows="2" class="field mt-2 w-full break-all font-mono text-xs"></textarea>
-                <button data-qr-copy type="button" class="btn btn-secondary mt-2">Copy QR Token</button>
-            </div>
             <p data-qr-countdown class="text-center text-sm font-semibold tabular-nums"></p>
             <div data-qr-rejected hidden class="flex items-center gap-4 rounded-xl border border-danger/20 bg-danger-surface p-4">
                 <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-danger text-white sm:h-14 sm:w-14">
